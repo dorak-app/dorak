@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2d1b69" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دورك! ⚡" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236C3CE9'/%3E%3Cstop offset='100%25' stop-color='%23FF477E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Ctext x='60' y='80' font-size='64' text-anchor='middle'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+  <title>دورك! ⚡ | ألعاب القعدة والعيلة والشلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #311d75;
+      --bg-mid: #1d2666;
+      --bg-bot: #151c4d;
+      --surface: #252f72;
+      --surface-2: #1c2459;
+      --paper: #FFFDF7;
+      --paper-ink: #1B1F3B;
+      --gold: #FFC700;
+      --pink: #FF477E;
+      --cyan: #00D2FF;
+      --green: #00D68F;
+      --orange: #FF7A2F;
+      --purple: #9B5DE5;
+      --text: #FFFFFF;
+      --muted: #C7D2FE;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      font-family: inherit;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ==========================
+       FAST 3D SPLASH INTRO (~1s)
+       ========================== */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: linear-gradient(155deg, #402299 0%, #1d2666 60%, #151c4d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .splash-stage {
+      perspective: 700px;
+      margin-bottom: 18px;
+    }
+    .splash-card3d {
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #FFE066 0%, #FFB703 55%, #FF477E 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.4rem;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+      animation: spin3d 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes spin3d {
+      0% { transform: rotateY(-210deg) scale(0.55); opacity: 0; }
+      65% { transform: rotateY(18deg) scale(1.06); opacity: 1; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .splash-title {
+      font-size: 2.9rem;
+      font-weight: 900;
+      color: #FFF;
+      letter-spacing: -0.5px;
+    }
+    .splash-title span { color: var(--gold); }
+    .splash-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* ==========================
+       APP SHELL & TOP BAR
+       ========================== */
+    .shell {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 12px 14px 86px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #fff;
+    }
+    .brand span { color: var(--gold); }
+
+    .top-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-creative-add {
+      background: linear-gradient(135deg, #FFC700, #FF7A2F);
+      color: #161433;
+      border: none;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(255, 199, 0, 0.28);
+    }
+    .btn-creative-add:active { transform: scale(0.95); }
+
+    .ico-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ico-btn:active { transform: scale(0.93); }
+
+    /* ==========================
+       TABS & VIEWS
+       ========================== */
+    .view { display: none; flex-direction: column; gap: 14px; }
+    .view.active { display: flex; }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .f-chip {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .f-chip.active {
+      background: var(--gold);
+      color: #161433;
+      border-color: var(--gold);
+    }
+
+    /* Sections & Grids */
+    .sec-block { margin-bottom: 6px; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sec-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(255, 199, 0, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .tile {
+      border: none;
+      border-radius: 20px;
+      padding: 14px 12px;
+      text-align: right;
+      color: #fff;
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s ease;
+    }
+    .tile:active { transform: scale(0.96); }
+    .tile-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .tile-ico { font-size: 1.9rem; line-height: 1; }
+    .tile-tag {
+      font-size: 0.7rem;
+      font-weight: 900;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .tile-name {
+      font-size: 1rem;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+    .tile-sub {
+      font-size: 0.75rem;
+      opacity: 0.92;
+      font-weight: 700;
+    }
+
+    /* Vibrant Party Gradients */
+    .g-bus     { background: linear-gradient(135deg, #FF7A2F, #E63946); }
+    .g-spy     { background: linear-gradient(135deg, #7B2CBF, #4361EE); }
+    .g-bomb    { background: linear-gradient(135deg, #FF2A6D, #C9184A); }
+    .g-charade { background: linear-gradient(135deg, #00B4D8, #0077B6); }
+    .g-who     { background: linear-gradient(135deg, #F59E0B, #D97706); }
+    .g-never   { background: linear-gradient(135deg, #10B981, #047857); }
+
+    .g-family  { background: linear-gradient(135deg, #06B6D4, #2563EB); }
+    .g-cousins { background: linear-gradient(135deg, #EC4899, #8B5CF6); }
+    .g-5sec    { background: linear-gradient(135deg, #FF6B35, #F7931E); }
+    .g-trivia  { background: linear-gradient(135deg, #14B8A6, #0F766E); }
+
+    .g-truth   { background: linear-gradient(135deg, #EF4444, #B91C1C); }
+    .g-dares   { background: linear-gradient(135deg, #F59E0B, #EA580C); }
+    .g-wyr     { background: linear-gradient(135deg, #3B82F6, #4F46E5); }
+    .g-deep    { background: linear-gradient(135deg, #6366F1, #312E81); }
+
+    /* ==========================
+       BOTTOM NAVIGATION (3 TABS)
+       ========================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 500px;
+      background: #171e52;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px 10px;
+      z-index: 90;
+    }
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 0;
+      cursor: pointer;
+      border-radius: 12px;
+    }
+    .nav-item .n-ico { font-size: 1.25rem; }
+    .nav-item.active {
+      color: var(--gold);
+      background: rgba(255, 199, 0, 0.12);
+    }
+
+    /* ==========================
+       PANELS, INPUTS & BUTTONS
+       ========================== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 15px;
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ctrl {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 11px 13px;
+      color: #fff;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .ctrl:focus { border-color: var(--gold); }
+    .ctrl::placeholder { color: #94a3d8; }
+
+    .btn {
+      border: none;
+      border-radius: 15px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-block { width: 100%; }
+    .btn-gold { background: linear-gradient(135deg, #FFE066, #FFB703); color: #161433; }
+    .btn-pink { background: linear-gradient(135deg, #FF477E, #D90429); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #00D68F, #059669); color: #082319; }
+    .btn-soft { background: var(--surface-2); color: #fff; border: 1.5px solid var(--border); }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .p-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+    .p-chip button {
+      background: rgba(255, 71, 126, 0.22);
+      color: #ffb3c6;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+
+    /* ==========================
+       FULLSCREEN GAME / DECK VIEW
+       ========================== */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .overlay-screen.open { display: flex; }
+    .ov-inner {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100%;
+      margin: 0 auto;
+      padding: 14px 14px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ov-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ov-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .back-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Crisp Paper Playing Card */
+    .paper-card {
+      background: var(--paper);
+      color: var(--paper-ink);
+      border-radius: 26px;
+      padding: 22px 18px 18px;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      position: relative;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    .pc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pc-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #fff;
+    }
+    .pc-count {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #64748B;
+    }
+    .pc-text {
+      font-size: 1.38rem;
+      font-weight: 900;
+      line-height: 1.65;
+      text-align: center;
+      color: var(--paper-ink);
+      margin: auto 0;
+      padding: 18px 4px;
+    }
+    .pc-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid #E2E8F0;
+      padding-top: 10px;
+    }
+    .pc-mini {
+      background: #F1F5F9;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pc-mini.saved { background: #FEF3C7; color: #B45309; border-color: #F59E0B; }
+
+    /* Turn pill */
+    .turn-strip {
+      background: var(--surface);
+      border: 1px solid rgba(255, 199, 0, 0.4);
+      border-radius: 16px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    /* Timer Strip inside Paper Card */
+    .card-timer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #F1F5F9;
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .ct-num {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #1E293B;
+      min-width: 46px;
+      text-align: center;
+      direction: ltr;
+    }
+    .ct-num.danger { color: #E11D48; }
+
+    /* WYR Options */
+    .wyr-wrap { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .wyr-opt {
+      width: 100%;
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 13px 14px;
+      text-align: right;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--paper-ink);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .wyr-opt.picked { border-color: #4F46E5; background: #EEF2FF; }
+    .wyr-bar {
+      margin-top: 6px;
+      height: 8px;
+      border-radius: 99px;
+      background: #E2E8F0;
+      overflow: hidden;
+      display: none;
+    }
+    .wyr-bar-fill { height: 100%; background: linear-gradient(90deg, #4F46E5, #EC4899); width: 0%; transition: width 0.3s ease; }
+    .wyr-pct { font-size: 0.78rem; color: #4338CA; font-weight: 900; margin-top: 3px; display: none; }
+
+    /* Trivia answer */
+    .trivia-ans {
+      display: none;
+      background: #ECFDF5;
+      border: 2px solid #10B981;
+      color: #065F46;
+      border-radius: 14px;
+      padding: 11px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .trivia-ans.show { display: block; }
+
+    /* Bus Complete */
+    .letter-circle {
+      width: 96px;
+      height: 96px;
+      margin: 6px auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFE066, #FF7A2F);
+      color: #161433;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.1rem;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(255, 122, 47, 0.35);
+    }
+    .bus-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .bus-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* ==========================
+       MANDATORY PUNISHMENT WHEEL
+       ========================== */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 320;
+      background: rgba(11, 14, 40, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #202863;
+      border: 2px solid rgba(255, 199, 0, 0.45);
+      border-radius: 26px;
+      padding: 18px 16px;
+    }
+    .m-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .m-head h3 { font-size: 1.1rem; font-weight: 900; color: var(--gold); }
+    .m-close {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 264px;
+      height: 264px;
+      margin: 14px auto 16px;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 24px solid var(--gold);
+      z-index: 8;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4));
+    }
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid #fff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      transition: transform 3.8s cubic-bezier(0.12, 0.84, 0.16, 1);
+      display: block;
+    }
+    .wheel-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFE066, #FFB703);
+      border: 4px solid #fff;
+      color: #161433;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 9;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .wheel-hub:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .mandatory-result {
+      display: none;
+      background: var(--paper);
+      color: var(--paper-ink);
+      border-radius: 22px;
+      padding: 18px 16px;
+      text-align: center;
+      border: 3px solid var(--pink);
+    }
+    .mandatory-result.show { display: block; }
+    .lock-badge {
+      display: inline-block;
+      background: #FFE4E6;
+      color: #BE123C;
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .punish-text {
+      font-size: 1.2rem;
+      font-weight: 900;
+      line-height: 1.65;
+      color: #1B1F3B;
+      margin: 10px 0 16px;
+    }
+
+    /* Stars */
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .star-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.9rem;
+      cursor: pointer;
+      opacity: 0.35;
+    }
+    .star-btn.on { opacity: 1; }
+
+    /* Shake animation for bad-word filter */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .shake { animation: shakeX 0.35s ease; border-color: var(--pink) !important; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #131842;
+      border: 1.5px solid var(--gold);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      z-index: 600;
+      transition: transform 0.22s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- 1. FAST 3D SPLASH INTRO -->
+  <div id="splash" title="اضغط للتخطي">
+    <div class="splash-stage">
+      <div class="splash-card3d">⚡</div>
+    </div>
+    <div class="splash-title"><span>دورك!</span> ⚡</div>
+    <div class="splash-sub">قعدة العيلة والصحاب في مكان واحد</div>
+  </div>
+
+  <!-- 2. MAIN APP SHELL -->
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span>دورك!</span> ⚡</div>
+      <div class="top-btns">
+        <button type="button" class="btn-creative-add" id="openAddQBtn">✨ سؤالك</button>
+        <button type="button" class="ico-btn" id="openFeedbackBtn" title="ملاحظات واقتراحات">💬</button>
+        <button type="button" class="ico-btn" id="soundBtn" title="الصوت">🔊</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: HOME (GAMES & DECKS) -->
+    <main class="view active" id="viewHome">
+      <div class="filter-row" id="filterRow">
+        <button type="button" class="f-chip active" data-filter="all">الكل ✨</button>
+        <button type="button" class="f-chip" data-filter="multi">🎮 ألعاب جماعية</button>
+        <button type="button" class="f-chip" data-filter="family">🏠 لمة العيلة</button>
+        <button type="button" class="f-chip" data-filter="friends">🔥 قعدة الصحاب</button>
+      </div>
+
+      <!-- SECTION 1: 6 MULTIPLAYER GAMES -->
+      <section class="sec-block" data-sec="multi">
+        <div class="sec-head">
+          <h2 class="sec-title">🎮 ألعاب جماعية كاملة</h2>
+          <span class="sec-badge">6 ألعاب + عجلة حكم</span>
+        </div>
+        <div class="cards-grid">
+          <button type="button" class="tile g-bus" data-game="bus">
+            <div class="tile-top"><span class="tile-ico">🚌</span><span class="tile-tag">جديدة 🔥</span></div>
+            <div><div class="tile-name">أتوبيس كومبليت</div><div class="tile-sub">موبايل أو ورقة وقلم</div></div>
+          </button>
+          <button type="button" class="tile g-spy" data-game="spy">
+            <div class="tile-top"><span class="tile-ico">🕵️</span><span class="tile-tag">120 كلمة</span></div>
+            <div><div class="tile-name">برا السالفة</div><div class="tile-sub">اكشف الجاسوس وسطكم</div></div>
+          </button>
+          <button type="button" class="tile g-bomb" data-game="bomb">
+            <div class="tile-top"><span class="tile-ico">💣</span><span class="tile-tag">سرعة</span></div>
+            <div><div class="tile-name">القنبلة الموقوتة</div><div class="tile-sub">جاوب وباصي قبل ما تنفجر</div></div>
+          </button>
+          <button type="button" class="tile g-charade" data-game="charades">
+            <div class="tile-top"><span class="tile-ico">🎭</span><span class="tile-tag">فريقين</span></div>
+            <div><div class="tile-name">بدون كلام</div><div class="tile-sub">تمثيل أفلام وأمثال</div></div>
+          </button>
+          <button type="button" class="tile g-who" data-game="who">
+            <div class="tile-top"><span class="tile-ico">👉</span><span class="tile-tag">تصويت</span></div>
+            <div><div class="tile-name">مين فينا؟</div><div class="tile-sub">صوّتوا على صاحب الموقف</div></div>
+          </button>
+          <button type="button" class="tile g-never" data-game="never">
+            <div class="tile-top"><span class="tile-ico">🙋</span><span class="tile-tag">50 موقف</span></div>
+            <div><div class="tile-name">عمرك عملتها؟</div><div class="tile-sub">اعترافات خفيفة وضحك</div></div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECTION 2: FAMILY & COUSINS -->
+      <section class="sec-block" data-sec="family">
+        <div class="sec-head">
+          <h2 class="sec-title">🏠 لمة العيلة والبيت</h2>
+          <span class="sec-badge">300 سؤال</span>
+        </div>
+        <div class="cards-grid">
+          <button type="button" class="tile g-family" data-deck="family_home">
+            <div class="tile-top"><span class="tile-ico">🏠</span><span class="tile-tag" id="cnt_family_home">100 سؤال</span></div>
+            <div><div class="tile-name">قعدة البيت والعيلة</div><div class="tile-sub">بابا وماما وإخواتك</div></div>
+          </button>
+          <button type="button" class="tile g-cousins" data-deck="cousins">
+            <div class="tile-top"><span class="tile-ico">🫶</span><span class="tile-tag" id="cnt_cousins">100 سؤال</span></div>
+            <div><div class="tile-name">ولاد العم والعمة</div><div class="tile-sub">لمة القرايب والأعياد</div></div>
+          </button>
+          <button type="button" class="tile g-5sec" data-deck="five_sec">
+            <div class="tile-top"><span class="tile-ico">⏱️</span><span class="tile-tag" id="cnt_five_sec">50 تحدي</span></div>
+            <div><div class="tile-name">تحدي 5 ثواني</div><div class="tile-sub">جاوب 3 حاجات بسرعة</div></div>
+          </button>
+          <button type="button" class="tile g-trivia" data-deck="trivia">
+            <div class="tile-top"><span class="tile-ico">🧠</span><span class="tile-tag" id="cnt_trivia">50 سؤال</span></div>
+            <div><div class="tile-name">معلومات وسرعة</div><div class="tile-sub">ثقافة وذكاء مع الإجابة</div></div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECTION 3: FRIENDS -->
+      <section class="sec-block" data-sec="friends">
+        <div class="sec-head">
+          <h2 class="sec-title">🔥 قعدة الصحاب والشلة</h2>
+          <span class="sec-badge">300 كارت</span>
+        </div>
+        <div class="cards-grid">
+          <button type="button" class="tile g-truth" data-deck="truth_open">
+            <div class="tile-top"><span class="tile-ico">🔥</span><span class="tile-tag" id="cnt_truth_open">100 سؤال</span></div>
+            <div><div class="tile-name">صراحة على المكشوف</div><div class="tile-sub">أسئلة مثيرة ومن غير كرينج</div></div>
+          </button>
+          <button type="button" class="tile g-dares" data-deck="dares">
+            <div class="tile-top"><span class="tile-ico">😈</span><span class="tile-tag" id="cnt_dares">50 حكم</span></div>
+            <div><div class="tile-name">أحكام وتحديات</div><div class="tile-sub">تحديات ضحك بمؤقت 30ث</div></div>
+          </button>
+          <button type="button" class="tile g-wyr" data-deck="wyr">
+            <div class="tile-top"><span class="tile-ico">🤔</span><span class="tile-tag" id="cnt_wyr">50 اختيار</span></div>
+            <div><div class="tile-name">لو خيروك</div><div class="tile-sub">اختيارات محيرة بتصويت</div></div>
+          </button>
+          <button type="button" class="tile g-deep" data-deck="deep_night">
+            <div class="tile-top"><span class="tile-ico">🌙</span><span class="tile-tag" id="cnt_deep_night">100 سؤال</span></div>
+            <div><div class="tile-name">فضفضة وسهرة</div><div class="tile-sub">كلام من القلب لآخر الليل</div></div>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: PLAYERS / GROUP -->
+    <section class="view" id="viewGroup">
+      <div class="panel">
+        <div class="panel-title">
+          <span>👥 أسماء القعدة والشلة</span>
+          <span style="font-size:0.8rem; color:var(--gold);" id="playersCountTxt">0 لاعبين</span>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px; line-height:1.6;">
+          ضيف أسماء العيلة أو الصحاب عشان نوزع عليهم الأدوار في <strong>برا السالفة</strong> و<strong>مين فينا</strong> و<strong>الكروت</strong>!
+        </p>
+        <div class="input-row">
+          <input type="text" id="newPlayerInput" class="ctrl" placeholder="اكتب الاسم ودوس إضافة..." />
+          <button type="button" class="btn btn-gold" id="addPlayerBtn" style="padding:0 16px;">+ إضافة</button>
+        </div>
+        <div class="chips-wrap" id="playersChips"></div>
+      </div>
+
+      <div class="panel" style="text-align:center;">
+        <div style="font-size:2.4rem; margin-bottom:4px;">🎡😈</div>
+        <h3 style="font-size:1.1rem; font-weight:900; margin-bottom:6px;">عجلة حكم الخسران الإجباري</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px; line-height:1.6;">
+          حد خسر في أي لعبة أو رهان؟ خليه يلف العجلة واللي يطلعله ينفّذه أياً كان!
+        </p>
+        <button type="button" class="btn btn-pink btn-block" id="quickWheelBtn">🎡 افتح عجلة حكم الخسران!</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACCOUNT & FAVORITES -->
+    <section class="view" id="viewAccount">
+      <div class="panel" id="accountBox">
+        <div class="panel-title">
+          <span>👤 حسابي في دورك!</span>
+          <span style="font-size:0.78rem; color:var(--gold);" id="accStatusPill">ضيف ⚡</span>
+        </div>
+        <div id="accLoggedInView" style="display:none;">
+          <p id="accInfoText" style="font-size:0.9rem; color:var(--muted); line-height:1.8; margin-bottom:12px;"></p>
+          <button type="button" class="btn btn-soft btn-block" id="logoutBtn">تسجيل الخروج / التبديل لضيف</button>
+        </div>
+        <div id="accAuthForm">
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+            اللعبة شغالة بالكامل كضيف، وتقدر تسجل اسمك وإيميلك عشان نحفظ بياناتك على جهازك:
+          </p>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+            <input type="text" id="accName" class="ctrl" placeholder="اسمك أو لقبك" />
+            <input type="email" id="accEmail" class="ctrl" placeholder="الإيميل (اختياري)" dir="ltr" />
+          </div>
+          <button type="button" class="btn btn-gold btn-block" id="saveAccBtn">حفظ بياناتي ✅</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>⭐ الأسئلة المفضلة</span>
+          <span style="font-size:0.78rem; color:var(--gold);" id="favCountTxt">0</span>
+        </div>
+        <div id="favList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>💬 عندك اقتراح أو ملاحظة؟</span></div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+          قولنا رأيك في اللعبة أو لو في حاجة عايزنا نضيفها وهتوصل لصاحب الموقع فوراً.
+        </p>
+        <button type="button" class="btn btn-soft btn-block" id="accFeedbackBtn">💬 اكتب ملاحظتك الآن</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-tab="viewHome">
+      <span class="n-ico">🎮</span><span>الألعاب</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="viewGroup">
+      <span class="n-ico">👥</span><span>الشلة</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="viewAccount">
+      <span class="n-ico">👤</span><span>حسابي</span>
+    </button>
+  </nav>
+
+  <!-- OVERLAY 1: DECK PLAYER (CARDS) -->
+  <div class="overlay-screen" id="deckOverlay">
+    <div class="ov-inner">
+      <div class="ov-head">
+        <button type="button" class="back-btn" id="closeDeckBtn">← رجوع</button>
+        <div class="ov-title" id="deckTitle">الباقة</div>
+        <button type="button" class="btn-creative-add" id="deckAddQBtn" style="height:34px; font-size:0.78rem;">✨ أضف</button>
+      </div>
+
+      <div class="turn-strip" id="deckTurnStrip">
+        <span id="deckTurnName">🎯 القعدة كلها</span>
+        <button type="button" class="pc-mini" id="deckNextPlayerBtn" style="background:rgba(255,255,255,0.12); color:#fff; border:none;">تبديل الدور 🔄</button>
+      </div>
+
+      <div class="paper-card" id="deckPaperCard">
+        <div class="pc-top">
+          <span class="pc-badge" id="pcBadge">🔥 صراحة</span>
+          <span class="pc-count" id="pcCount">1 / 100</span>
+        </div>
+
+        <div class="pc-text" id="pcText">...</div>
+
+        <!-- Dynamic Extras: Timer / WYR / Trivia -->
+        <div id="pcDynamicArea"></div>
+
+        <div class="pc-foot">
+          <button type="button" class="pc-mini" id="pcFavBtn">⭐ حفظ</button>
+          <button type="button" class="pc-mini" id="pcWheelBtn" style="display:none; background:#FFE4E6; color:#BE123C; border-color:#FDA4AF;">🎡 حكم الخسران!</button>
+          <button type="button" class="pc-mini" id="pcShuffleBtn">🔀 خلط</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:10px; margin-top:auto;">
+        <button type="button" class="btn btn-soft" id="pcPrevBtn">السابق →</button>
+        <button type="button" class="btn btn-gold" id="pcNextBtn">الكارت التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY 2: MULTIPLAYER GAME ARENA -->
+  <div class="overlay-screen" id="gameOverlay">
+    <div class="ov-inner">
+      <div class="ov-head">
+        <button type="button" class="back-btn" id="closeGameBtn">← خروج</button>
+        <div class="ov-title" id="gameTitle">لعبة</div>
+        <button type="button" class="ico-btn" id="gameWheelTopBtn" title="حكم الخسران">🎡</button>
+      </div>
+      <div id="gameBody" style="display:flex; flex-direction:column; gap:12px; flex:1;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: MANDATORY PUNISHMENT WHEEL -->
+  <div class="modal-bg" id="wheelModal">
+    <div class="modal-card">
+      <div class="m-head">
+        <h3>🎡 عجلة حكم الخسران الإجباري</h3>
+        <button type="button" class="m-close" id="wheelCloseBtn">✕</button>
+      </div>
+
+      <div id="wheelSpinStage" style="text-align:center;">
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:6px;">
+          اضغط <strong>حكم!</strong> والعجلة هتلف وتختارلك حكمك إجباري — ومفيش هروب! 😈
+        </p>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 260 260"></svg>
+          <button type="button" class="wheel-hub" id="wheelHubBtn">حكم!</button>
+        </div>
+        <button type="button" class="btn btn-gold btn-block" id="spinWheelBtn">🎡 اضغط حكم ولف العجلة!</button>
+      </div>
+
+      <div class="mandatory-result" id="wheelResultStage">
+        <div class="lock-badge">🔒 حكم إجباري — مفيش هروب!</div>
+        <div style="font-size:0.9rem; font-weight:900; color:#4F46E5;" id="wheelResCat">خدمة القعدة 🥤</div>
+        <div class="punish-text" id="wheelResText">...</div>
+        <button type="button" class="btn btn-green btn-block" id="wheelDoneBtn">✅ نفّذت الحكم خلاص!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CREATIVE ADD QUESTION WITH SMART FILTER -->
+  <div class="modal-bg" id="addQModal">
+    <div class="modal-card">
+      <div class="m-head">
+        <h3>✨ حط بصمتك وسؤالك في القعدة</h3>
+        <button type="button" class="m-close" data-close="addQModal">✕</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px; line-height:1.5;">
+        اكتب سؤال حلو أو تحدي لذيذ واختار ينزل في أنهي باقة (محمي بفلتر ذكي يمنع أي كلام غير لائق 🛡️).
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+        <select id="addQDeck" class="ctrl">
+          <option value="family_home">🏠 قعدة البيت والعيلة</option>
+          <option value="cousins">🫶 ولاد العم والعمة</option>
+          <option value="truth_open">🔥 صراحة على المكشوف</option>
+          <option value="dares">😈 أحكام وتحديات</option>
+          <option value="deep_night">🌙 فضفضة وسهرة</option>
+          <option value="five_sec">⏱️ تحدي 5 ثواني</option>
+        </select>
+        <textarea id="addQText" class="ctrl" rows="3" placeholder="اكتب سؤالك هنا (مثال: مين أكتر واحد في القعدة...)"></textarea>
+        <div id="addQErr" style="font-size:0.82rem; font-weight:800; color:#FF8FA3; min-height:18px;"></div>
+      </div>
+      <button type="button" class="btn btn-gold btn-block" id="submitAddQBtn">إضافة السؤال للباقة ✨</button>
+      <div id="myAddedWrap" style="margin-top:14px; border-top:1px solid var(--border); padding-top:10px; display:none;">
+        <div style="font-size:0.82rem; font-weight:800; color:var(--muted); margin-bottom:6px;">أسئلتك المضافة:</div>
+        <div id="myAddedList" style="display:flex; flex-direction:column; gap:6px; max-height:140px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: FEEDBACK TO OWNER EMAIL -->
+  <div class="modal-bg" id="feedbackModal">
+    <div class="modal-card">
+      <div class="m-head">
+        <h3>💬 ملاحظاتك واقتراحاتك</h3>
+        <button type="button" class="m-close" data-close="feedbackModal">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); text-align:center; margin-bottom:10px;">
+        قيّم اللعبة وقولنا لو في حاجة عايز نغيّرها أو نزوّدها:
+      </p>
+      <div class="stars-row" id="starsRow">
+        <button type="button" class="star-btn on" data-star="1">⭐</button>
+        <button type="button" class="star-btn on" data-star="2">⭐</button>
+        <button type="button" class="star-btn on" data-star="3">⭐</button>
+        <button type="button" class="star-btn on" data-star="4">⭐</button>
+        <button type="button" class="star-btn on" data-star="5">⭐</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:12px;">
+        <input type="text" id="fbName" class="ctrl" placeholder="اسمك (اختياري)" />
+        <textarea id="fbText" class="ctrl" rows="3" placeholder="اكتب ملاحظتك أو اقتراحك هنا..."></textarea>
+      </div>
+      <button type="button" class="btn btn-gold btn-block" id="sendFbBtn">إرسال الملاحظة 📧</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // إعدادات المالك — حط إيميلك هنا عشان الملاحظات توصلك عليه مباشرة
+    // =========================================================================
+    const OWNER_EMAIL = ""; // مثال: "yourname@gmail.com"
+
+    const DATA = {"decks": {"family_home": ["إيه أكتر أكلة في البيت أول ما تشم ريحتها بتجري على المطبخ قبل ما تتغرف؟", "مين أكتر واحد في البيت بيسيب النور مفتوح ويمشي؟", "إيه أكتر جملة ماما بتقولها كل يوم لدرجة إنكم حفظتوها صم؟", "مين أكتر شخص في البيت صوته عالي وهو بيتكلم في التليفون؟", "لو البيت كله اتجمع نختار فيلم نتفرج عليه، مين اللي دايماً بيختار وفي الآخر بينام أول واحد؟", "إيه أكتر حاجة بتتخانقوا عليها في البيت لحد النهاردة زي العيال الصغيرة؟", "مين أكتر واحد في البيت بياخد شاحن غيره من غير ما يستأذن؟", "لو بابا وماما سافروا يومين وسابوا البيت للإخوات، مين اللي هيمسك الإدارة ومين اللي هيقلبها فوضى؟", "إيه أغرب عذر قلته في البيت عشان تهرب من غسيل المواعين أو تنزيل الزبالة؟", "مين أكتر شخص في العيلة دي بيصحى بدري بنشاط وهو بيغني أو بيعمل دوشة؟", "إيه أكتر موقف مضحك حصل في البيت أيام المدارس أو الامتحانات ومبتنسهوش؟", "مين في البيت لو جاع بيتحول لشخص تاني خالص ومحدش يعرف يكلمه؟", "لو معانا تذكرة سفر واحدة هدية للبيت، مين أكتر واحد يستاهل ياخدها بجد؟", "إيه أكتر طبخة أو تجربة أكل حد عملها في المطبخ وطلعت كارثة بس ضحكتوا عليها؟", "مين أكتر واحد في البيت بيضيع ريموت التليفزيون أو مفاتيحه كل يوم؟", "إيه أكتر نصيحة سمعتها من بابا أو ماما زمان وكنت شايفها مبالغ فيها وطلعت صح 100%؟", "مين في البيت أكتر واحد بيحفظ أسرار التانيين ومبيفتنش أبداً؟", "إيه أحلى ذكرى ليكم في رمضان أو ليلة العيد في البيت ده؟", "مين أكتر واحد في البيت بياخد وقت طويل أوي وهو بيلبس قبل أي خروجة؟", "لو هنغيّر حاجة واحدة في نظام البيت ده، هتختار تغيّر إيه؟", "مين أكتر شخص في البيت بيحب الشتا والبطانية، ومين اللي دايماً حران؟", "إيه أكتر لعبة كنتوا بتلعبوها سوا وإنتوا صغيرين في البيت؟", "مين أكتر واحد في البيت لو دخل السوبر ماركت يجيب حاجتين يرجع بـ 10 حاجات ملهمش علاقة؟", "إيه أكتر كدبة بيضا كدبتها على أهلك وإنت صغير واعترفت بيها لما كبرت؟", "مين في البيت بيعرف يقلّد باقي العيلة بالظبط؟ (لو موجود خليه يورّينا!)", "إيه أكتر حاجة في البيت بتختفي فجأة ومحدش يعرف راحت فين (شرابات، معالق، شواحن)؟", "مين أكتر شخص في البيت لو حصلت مشكلة فجأة بيفضل هادي وبيعرف يتصرف؟", "إيه أكتر خروجة عائلية طلعتوا فيها وكانت مليانة مواقف تضحّك؟", "مين في البيت أكتر واحد بيكسل يقوم يجيب كوباية مية لنفسه وينادي على أصغر واحد؟", "لو كل واحد في البيت ليه لقب أو وصف من كلمة واحدة، هتلقّب كل واحد بإيه؟", "إيه أكتر حاجة بابا بيعملها بتضحّككم كلكم من غير ما يقصد؟", "مين في البيت أكتر واحد بياكل آخر حتة حلويات في التلاجة ويسيب العلبة فاضية جوه؟", "إيه أكتر أغنية أو مسلسل كل البيت بيحبهم وبيتجمع عليهم؟", "مين في البيت بيقعد على الموبايل أكتر عدد ساعات في اليوم بصراحة؟", "لو رجعنا بالزمن 10 سنين لورا، إيه أكتر حاجة وحشتك في البيت وقتها؟", "مين أكتر واحد في البيت رومانسي أو حساس وممكن يتأثر بفيلم؟", "إيه أكتر مرة حد في البيت عمل مقلب في التاني والمقلب قلب بضحك هستيري؟", "مين في البيت أكتر واحد بيحب يطلب أكل من بره حتى لو التلاجة مليانة؟", "إيه الصفة الحلوة اللي شايفها في إخواتك أو أهلك ومبتقولهمش عليها كتير؟", "مين في البيت أكتر واحد بينسى يرد على جروب العيلة على واتساب؟", "إيه أكتر هدية جتلك من حد في البيت وفرحت بيها جداً؟", "مين في البيت لو فتحت أوضته فجأة هتلاقيها دايماً مترتبة، ومين اللي أوضته عليها إعصار؟", "إيه أكتر مشروب بيجمعكم بالليل وإنتوا سهرانين في الصالة؟", "مين أكتر واحد في البيت بيحب القهوة أو الشاي لدرجة الإدمان؟", "إيه أكتر كلمة مشهورة بينكم كعيلة محدش من بره يفهمها غيركم؟", "مين في البيت أكتر واحد بيخاف من الحشرات أو الضلمة؟", "لو هنعمل مشروع عائلي سوا كلنا، كل واحد هيمسك أنهي شغلانة فيه؟", "إيه أكتر حاجة اتعلمتها من ماما ومش ممكن تنساها؟", "مين في البيت أكتر واحد بيسهر للفجر وينام طول النهار في الإجازة؟", "إيه أكتر مرة كسرت حاجة في البيت وحاولت تلزقها أو تخبيها؟", "مين في البيت بيسمع الكلام من أول مرة، ومين اللي لازم يتقاله الحاجة 5 مرات؟", "إيه أكتر موقف حسيت فيه إن العيلة كلها واقفة في ضهرك بجد؟", "مين في البيت أكتر واحد بيحب التصوير وبيقعد يصور الأكل قبل ما تاكلوا؟", "إيه أكتر رحلة مصيف رحتوها سوا ولسه بتحكوا عنها لحد دلوقتي؟", "مين في البيت أكتر واحد بيعرف يفاصل مع البياعين ويجيب أحسن سعر؟", "إيه أكتر عادة يومية في البيت بتحس إنها بتدي البيت روحه ودفاه؟", "مين في البيت أكتر واحد بيغيّر رأيه في ثانية بعد ما يتفق على حاجة؟", "إيه أكتر موقف محرج حصلك قدام ضيوف كانوا جايين يزوروا البيت؟", "مين في البيت أكتر واحد بيعمل شاي مظبوط على الشعر؟", "لو اتقطع النت في البيت يومين كاملين، مين أول واحد هيتجنن ومين اللي هيتبسط؟", "إيه أكتر حاجة بتفرح بابا وماما في ثانية لما تعملوها؟", "مين في البيت أكتر واحد صوته حلو وهو بيغني أو بيدندن في البيت؟", "إيه أكتر أكلة ماما بتعملها وبتتحدى بيها أي مطعم في مصر؟", "مين في البيت أكتر واحد لو وعد إنه نازل كمان 5 دقايق، بينزل بعد ساعة؟", "إيه أكتر صورة قديمة ليكم في ألبوم البيت بتضحكوا عليها كل ما تشوفوها؟", "مين في البيت أكتر واحد بيحب الهدوء ومبيحبش الدوشة؟", "إيه أكتر حاجة كنت بتخاف منها وإنت طفل في البيت ودلوقتي بتضحك عليها؟", "مين في البيت أكتر واحد كريم وبيعزم الباقي من مصروفه أو مرتبه؟", "إيه أكتر خناقة شهيرة حصلت على كرسي معين في الصالة أو مكان في العربية؟", "مين في البيت أكتر واحد بيفتكر تواريخ أعياد الميلاد والمناسبات من غير ما ينسى؟", "لو هنختار بلد نسافرها كلنا كعيلة السنة الجاية، تختار نروح فين؟", "مين في البيت أكتر واحد بيحكي القصة ببطء وتفاصيل كتير لدرجة إنكم تنسوا بدايتها؟", "إيه أكتر لحظة ضحكتوا فيها كعيلة لدرجة إن دموعكم نزلت؟", "مين في البيت أكتر واحد بيعرف يصلّح أي حاجة بايظة أو يتصرف في التكنولوجيا؟", "إيه أكتر قاعدة أو قانون في البيت بتتمنّى يتلغي؟", "مين في البيت أكتر واحد بياكل بالليل في السر وهو فاكر إن محدش سامعه؟", "إيه أكتر حاجة بتحس إنك ورثتها من بابا أو ماما في طباعك؟", "مين في البيت أكتر واحد لو مسك الموبايل وهو بيتفرج على ماتش أو فيلم بينفعل جامد؟", "إيه أكتر موقف اتعلمت فيه قيمة اللمة والعيلة بجد؟", "مين في البيت أكتر واحد بيكتب رسايل طويلة أوي على الواتساب، ومين اللي بيرد بـ 'تم' أو لايك بس؟", "إيه أكتر يوم في الأسبوع بتحس إن البيت فيه أحلى جو؟", "مين في البيت أكتر واحد بيحب يدخل المطبخ يخترع أكلات جديدة؟", "إيه أكتر حاجة كنت بتتخانق عليها مع أخوك أو أختك وإنتوا صغيرين؟", "مين في البيت أكتر واحد ممكن ينسى هو كان داخل الأوضة يجيب إيه؟", "إيه أكتر دعوة حلوة بتحب تسمعها من ماما قبل ما تنزل؟", "مين في البيت أكتر واحد لو حد زعله بيصفى بسرعة ومبيشيلش في قلبه؟", "إيه أكتر موقف حصل في طريق سفر بالعربية ومش ممكن تنسوه؟", "مين في البيت أكتر واحد بيقول نكت بايخة بس بتضحكوا على طريقته؟", "إيه أكتر حاجة نفسك تعملها لبابا وماما قريب وتفرحهم بيها؟", "مين في البيت أكتر واحد بيهتم بالتفاصيل وبياخد باله من أي تغيير بسيط؟", "إيه أكتر لعبة ورق أو طاولة أو دومينو البيت كله بيتحمس فيها؟", "مين في البيت أكتر واحد لو سافر يومين البيت بيبقى فاضي وهادي أوي من غيره؟", "إيه أكتر نصيحة تديها لأصغر واحد في البيت دلوقتي؟", "مين في البيت أكتر واحد بيحب يخطط لكل حاجة قبلها بأسبوع؟", "إيه أكتر ذكرى حلوة ليكم في يوم جمعة أو غدا عائلي؟", "مين في البيت أكتر واحد بيعرف يراضي اللي زعلان ويغيّرله موده؟", "إيه أكتر حاجة بتخلي بيتكم مختلف عن أي بيت تاني؟", "مين في البيت أكتر واحد بيصحى من النوم وميعرفش يتكلم غير بعد نص ساعة؟", "لو تقدر تشكر شخص واحد قاعد معاك دلوقتي على حاجة عملها معاك الأسبوع ده، هتقول لمين وإيه؟", "إيه أكتر أمنية بتتمناها لكل اللي قاعدين في البيت ده السنة الجاية؟"], "cousins": ["إيه أكتر كارثة عملتوها إنتوا وولاد عمك أو ولاد عمتك وإنتوا صغيرين وخبيتوها عن الكبار؟", "مين أكتر واحد في ولاد العم والعمة واللمة هو اللي دايماً بيبدأ المشاغبة والمقالب؟", "إيه أكتر لمة عيد أو مناسبة عائلية فضلتوا سهرانين فيها للصبح وضحكتم من قلبكم؟", "مين في اللمة دي أكتر واحد لو جت سيرة الأكل أو الخروج بيتحمس في ثانية؟", "إيه أكتر لقب مضحك طلع على حد في العيلة الكبيرة ولسه لازق فيه لحد دلوقتي؟", "مين أكتر شخص في ولاد العم والعمة كان بيبقى قائد العصابة وإنتوا أطفال؟", "إيه أكتر لعبة كنتوا بتلعبوها في بيت الجد والجدة ومبتتنسيش؟", "مين في القعدة دي أكتر واحد بيختفي طول السنة وبيظهر في الأعياد والمناسبات كأنه ضيف شرف؟", "إيه أكتر موقف محرج حصلك قدام العيلة الكبيرة في فرح أو عزومة؟", "مين في اللمة دي لو فتحت معاه موضوع بسيط هتلاقوا نفسكم بتتكلموا 4 ساعات من غير ما تحسوا؟", "إيه أكتر سر قديم بين ولاد العم والعمة آن الأوان تعترفوا بيه دلوقتي؟", "مين أكتر واحد في اللمة دي بيغير شكله أو ستايله كل فترة وبيفاجئ الباقي؟", "إيه أكتر خناقة طفولية حصلت بينكم زمان على لعبة أو كورة ودلوقتي بتضحكوا عليها؟", "مين في ولاد العم والعمة أكتر واحد بيدخل جروب العيلة يبعت ميمز وضحك؟", "إيه أكتر أكلة في عزومات العيلة الكبيرة الكل بيتجمع عليها ومبيسيبش منها فتفوتة؟", "مين أكتر واحد في اللمة دي كان بيفتن للكبار وإنتوا صغيرين؟ اعترف!", "لو العيلة الكبيرة كلها هتطلع رحلة سفاري أو بحر 3 أيام، مين اللي هيظبط البرنامج ومين اللي هيضيع في الطريق؟", "إيه أكتر ذكرى دافية في بيت الجد أو الجدة لسه محفورة في دماغك؟", "مين في اللمة دي أكتر واحد صوت ضحكته مميز وبيضحّك القعدة كلها؟", "إيه أكتر مرة كسرتوا حاجة في بيت حد من قرايبكم وعملتوا نفسكم مش واخدين بالكم؟", "مين أكتر شخص في ولاد العم والعمة بتحسه أقربلك كأنه أخوك أو أختك بالظبط؟", "إيه أكتر سؤال تقليدي بتتسأله في كل عزومة عائلية ونفسك يبطّلوا يسألوه؟", "مين في اللمة دي أكتر واحد بيعرف يجيب أخبار العيلة كلها قبل ما تحصل؟", "إيه أكتر فرح عائلي رقصتوا وهزرتوا فيه لدرجة إنكم تعبتوا تاني يوم؟", "مين في اللمة دي أكتر واحد بيبقى هادي قدام الكبار، وأول ما تقعدوا لوحدكم بيقلب 180 درجة؟", "إيه أكتر عيدية فرحت بيها زمان واشتريت بيها إيه؟", "مين في اللمة دي أكتر واحد بيحب ياخد صور سيلفي جماعية في كل تجمع؟", "إيه أكتر موقف طريف حصل لما نمتوا كل ولاد العم والعمة في أوضة واحدة زمان؟", "مين أكتر شخص في اللمة دي لو احتجت مساعدة في أي وقت هتلاقيه أول واحد في ضهرك؟", "إيه أكتر كلمة أو إفيه مشهور جوه عيلتكم الكبيرة؟", "مين في اللمة دي أكتر واحد بيحب النقاش والجدال حتى لو الموضوع بسيط؟", "إيه أكتر مرة اتفقتوا تنزلوا خروجة سوا واتلغت في آخر دقيقة بسبب مين؟", "مين في ولاد العم والعمة أكتر واحد شاطر في الكورة أو البلايستيشن ودايماً بيكسب؟", "إيه أكتر طباع متشابهة بين عيلتكم كلها بتخلي أي حد يعرف إنكم قرايب؟", "مين في اللمة دي أكتر واحد بيحب السهر وبيزعل لما القعدة تخلص بدري؟", "إيه أكتر موقف مضحك حصل وإنتوا رايحين تزوروا قرايبكم في بلد تانية أو محافظة تانية؟", "مين في اللمة دي أكتر واحد دايماً بيقول 'أنا مش جعان' وبعدين ياكل نص الأكل؟", "إيه أكتر هدية أو حاجة استلفتها من ابن عمك أو بنت عمتك ولسه مرجعتهاش؟", "مين أكتر واحد في اللمة دي بيعرف يقلّد الكبار في العيلة بطريقة تموّت من الضحك؟", "إيه أكتر حاجة اتغيرت في لمتكم من أيام الطفولة لحد النهاردة؟", "مين في اللمة دي أكتر واحد بيعرف يفتح مواضيع شيقة وميخليش القعدة تمل أبداً؟", "إيه أكتر مرة حد فيكم تاه في مول أو مصيف أو فرح وإنتوا صغيرين؟", "مين في اللمة دي أكتر واحد بيختار أماكن خروج جامدة وبيعرف الكافيهات والمطاعم الجديدة؟", "إيه أكتر حاجة بتوحشك لما تغيب فترة عن لمة العيلة دي؟", "مين في اللمة دي أكتر واحد بياخد وقت عشان يرد على الرسايل بس أول ما تقابله بيبقى زي العسل؟", "إيه أكتر تحدي أو رهان عملتوه بينكم كولاد عم وعمة ومين اللي كسب؟", "مين في اللمة دي أكتر واحد متفائل ودايماً بيدي طاقة إيجابية للقاعدين؟", "إيه أكتر موقف حصل في رمضان وإنتوا متجمعين على الفطار ومش بيتنسي؟", "مين في اللمة دي أكتر واحد بيحب الأطفال الصغيرين وبيعرف يلعب معاهم؟", "لو هنعمل بودكاست باسم العيلة، مين اللي هيبقى المذيع ومين اللي هيتكلم أكتر؟", "إيه أكتر مرة ضحكتوا فيها في وقت المفروض تسكتوا فيه قدام الكبار؟", "مين في اللمة دي أكتر واحد لو سافرت معاه هتضمن إن الرحلة هتبقى ضحك ومغامرة؟", "إيه أكتر صفة بتحبها في الجيل بتاعكم جوه العيلة؟", "مين في اللمة دي أكتر واحد دايماً جاهز بأفكار ألعاب ومسابقات في أي تجمع؟", "إيه أكتر موقف أثبتلك إن القرايب وقت الشدة سند حقيقي؟", "مين في اللمة دي أكتر واحد بيحب الشاي بلبن أو القهوة في نص الليل؟", "إيه أكتر حاجة نفسك نعملها في اللمة الجاية ومش عملناها قبل كده؟", "مين في اللمة دي أكتر واحد بيعرف يطبخ أو يعمل أكل سريع بالليل؟", "إيه أكتر قصة قديمة الكبار بيحكوها في كل تجمع وإنتوا حفظتوها؟", "مين في اللمة دي أكتر واحد بيكسب في الكوتشينة أو الدومينو أو أونو؟", "إيه أكتر مرة سهرتوا فيها لحد الفجر وطلعتوا تفطروا فول وطعمية سوا؟", "مين في اللمة دي أكتر واحد دايماً بييجي متأخر عن ميعاد العزومة؟", "إيه أكتر حاجة بتخليك تحس بالفخر بعيلتك؟", "مين في اللمة دي أكتر واحد لو مسك المايك في فرح مش هيسيبه؟", "إيه أكتر لعبة إلكترونية أو موبايل بتلعبوها سوا وإنتوا متجمعين؟", "مين في اللمة دي أكتر واحد عنده ذكريات ومواقف لكل فرد في القعدة ومبينساش حاجة؟", "إيه أكتر مرة عملتوا فيها مفاجأة عيد ميلاد لحد في العيلة وظبطت؟", "مين في اللمة دي أكتر واحد بيعرف يسوق أحسن واحد فيكم؟", "إيه أكتر حاجة كانت بتجمعكم في إجازة الصيف زمان؟", "مين في اللمة دي أكتر واحد بيدخل أي مكان يعمل صحاب في دقيقتين؟", "إيه أكتر موقف مضحك حصل بسبب تشابه الأسماء في العيلة؟", "مين في اللمة دي أكتر واحد بياخد قرارات جريئة وبيجرب حاجات جديدة؟", "إيه أكتر أكلة شعبية بتحبوا تجيبوها وإنتوا سهرانين سوا؟", "مين في اللمة دي أكتر واحد بيعرف يهدي أي خلاف بين اتنين بابتسامة؟", "إيه أكتر حلم مشترك بينك وبين حد من ولاد عمك أو عمتك؟", "مين في اللمة دي أكتر واحد بيحب يلبس شيك حتى لو القعدة في البيت؟", "إيه أكتر مكان رحتوه سوا كولاد عم وعمة وكان يوم تاريخي؟", "مين في اللمة دي أكتر واحد لو ادّيته سر هتنام وإنت مطمّن؟", "إيه أكتر مرة جربتوا فيها تعملوا أكل سوا بالليل والدنيا باظت؟", "مين في اللمة دي أكتر واحد دايماً معاه شاحن أو باور بانك ينقذ الكل؟", "إيه أكتر كلمة تشجيع سمعتها من حد في القعدة دي وفرحتك؟", "مين في اللمة دي أكتر واحد بيخسر في الألعاب بس روحه رياضية وبيضحك؟", "إيه أكتر فيلم أو مسرحية شوفتوهم سوا ومبتبطلوش تقولوا إفيهاتهم؟", "مين في اللمة دي أكتر واحد دايماً بينسى حاجة في البيت اللي زاره ويرجع ياخدها؟", "إيه أكتر عادة حلوة في عيلتكم نفسك تستمر للأجيال الجاية؟", "مين في اللمة دي أكتر واحد بيحب المغامرات والملاهي والألعاب السريعة؟", "إيه أكتر مرة حسيت فيها إن القعدة دي أحلى من أي خروجة غالية؟", "مين في اللمة دي أكتر واحد بيعرف يختار هدايا ذوقها حلو أوي؟", "إيه أكتر موقف ضحكت فيه على نفسك قدام ولاد عمك وعمتك؟", "مين في اللمة دي أكتر واحد بياخد باله من الصغيرين ويراعيهم؟", "إيه أكتر تحدي رياضي أو ماتش كورة حصل بينكم ومين نجم الماتش؟", "مين في اللمة دي أكتر واحد لو غاب عن القعدة الكل بيسأل عليه من أول دقيقة؟", "إيه أكتر نصيحة حلوة سمعتها من جدك أو جدتك ولسه فاكرها؟", "مين في اللمة دي أكتر واحد بيحب القعدة على السطح أو البلكونة في الهوا؟", "إيه أكتر حاجة مشتركة بينك وبين الشخص اللي قاعد على يمينك؟", "مين في اللمة دي أكتر واحد لو مسك الكاميرا بيطلّع صور تحفة؟", "إيه أكتر موقف خلاك تعرف معدن شخص قاعد معانا النهاردة؟", "مين في اللمة دي أكتر واحد دايماً بيقول 'كمان 5 دقايق وماشي' وبيقعد ساعتين؟", "لو هتكتب جملة واحدة تصف بيها اللمة بتاعت النهاردة، هتقول إيه؟", "إيه أكتر حاجة نفسك نتفق نعملها سوا الشهر الجاي ومتتأجلش؟"], "truth_open": ["إيه أكتر كدبة بيضا كدبتها ومحدش كشفها لحد دلوقتي؟", "مين أكتر شخص قاعد معانا لو اتحبست معاه في أسانسير 3 ساعات هتتجنن منه؟", "إيه أكتر موقف محرج حصلك في مكان عام وعملت نفسك ولا كأن حاجة حصلت؟", "لو تقدر تمسح رسالة واحدة بعتّها في حياتك كلها، هتكون لمين؟", "عمرك عملت نفسك نايم أو مشغول عشان متردش على حد من اللي قاعدين هنا؟ قول مين!", "إيه أغرب حاجة بتعملها وإنت لوحدك في الأوضة ولو حد شافك هتتكسف؟", "مين في القعدة دي بتحس إنه بيخبي أسرار أكتر من الباقي؟", "إيه أكتر قرار أخدته بندفاع وندمت عليه بعدها بساعة واحدة؟", "لو موبايلك اتفتح قدامنا لمدة دقيقة، إيه أول تطبيق هتخاف نفتحه؟", "إيه الصفة اللي فيك نفسك تغيرها ومش عارف؟", "مين أكتر شخص هنا لو احتجت تستلف منه مبلغ كبير هتكلمه أول واحد؟", "عمرك حكمت على حد هنا غلط أول ما عرفته وبعدين اكتشفت إنه عكس كده تماماً؟", "إيه أكتر حاجة صرفت عليها فلوس كتير وطلعت متستاهلش جنيه؟", "لو جالك عرض تسافر سنتين وتبقى مليونير بس متشوفش شلتك غير أونلاين، توافق؟", "إيه أكتر حاجة بتعصبك في ثانية حتى لو حاولت تمسك نفسك؟", "مين آخر شخص عملتله بحث (Stalk) على السوشيال ميديا؟", "إيه أكتر إشاعة سمعتها عن نفسك وضحكت لما عرفتها؟", "لو تقدر تعرف رأي شخص واحد قاعد هنا فيك بصراحة ومن غير مجاملة، هتختار مين؟", "إيه أكتر حاجة بتخاف منها ومحدش يعرف إنها بتخوفك؟", "عمرك دخلت في جدال عشان تدافع عن صاحبك وفي الآخر اكتشفت إنه هو الغلطان؟", "إيه أكتر جملة اتقالتلك من حد قريب ولسه مأثرة فيك لحد النهاردة؟", "مين في القعدة دي أكتر واحد لو اتأخرنا على ميعاد هيكون بسببه؟", "لو اضطريت تحكي سر خفيف محدش هنا يعرفه عنك، هتقول إيه؟", "عمرك ادّعيت إنك فاهم موضوع في قعدة عشان متبانش مش عارف؟ إيه هو؟", "مين في القعدة دي أنسب واحد يكون شريكك في مشروع بيزنس؟", "إيه أسوأ هدية جاتلك في حياتك واضطريت تبتسم وتقول الله جميلة؟", "إيه أكتر عادة غريبة بتعملها قبل ما تنام؟", "مين في القعدة دي بيدّي نصايح جامدة أوي بس هو نفسه مش بيعمل بيها؟", "إيه أكتر موقف حسيت فيه إنك اتغفلت بجد؟", "لو فتحت الشات بتاعك مع نفسك دلوقتي، آخر حاجة بعتّها لنفسك كانت إيه؟", "عمرك عيطت بسبب فيلم أو مسلسل؟ قول اسمه بصراحة!", "مين الشخص اللي لو رن عليك الساعة 3 الفجر هتصحى وترد عليه من غير تفكير؟", "إيه أكتر مرة حسيت فيها إنك عايز تختفي من قعدة بس اضطريت تكمّل؟", "عمرك نسيت اسم شخص مهم وإنت بتكلمه وفضلت تقوله 'يا باشا' أو 'يا قمر'؟", "مين في القعدة دي بتحس إنه أكتر واحد طموح وهيحقق حاجة كبيرة؟", "إيه أكتر حاجة بتعملها لما تكون متوتر أو قلقان؟", "عمرك اشتريت حاجة أونلاين ووصلتلك بشكل كارثي يضحّك؟", "مين أكتر شخص هنا بيعرف يقرأك ويفهم إنك متضايق حتى لو مبتتكلمش؟", "إيه أكتر مادة أو شغلانة كنت بتكرهها ومجبر عليها؟", "عمرك كتبت رسالة طويلة أوي وبعدين مسحتها ومبعتهاش؟ كانت لمين؟", "مين في القعدة دي أكتر واحد بيعرف يكسب أي نقاش حتى لو غلطان؟", "إيه أكتر مرة حسيت فيها إنك عملت حاجة بطولية أو ذكية أوي؟", "عمرك بعت رسالة في الجروب الغلط وحصلتلك صدمة؟ احكي!", "مين في القعدة دي لو بقى مشهور على السوشيال ميديا مش هتستغرب؟", "إيه أكتر صفة بتضايقك في الناس ومبتعرفش تتقبلها؟", "عمرك ضحكت في موقف جد جداً ومقدرتش تمسك نفسك؟", "مين أكتر واحد هنا بيحفظ تفاصيل كلامك ومبينساش؟", "إيه أكتر أكلة كل الناس بتحبها وإنت مش بتطيقها؟", "عمرك نمت في المواصلات وفاتتك المحطة؟ وصلت فين؟", "مين في القعدة دي بتثق في ذوقه في اللبس والأكل 100%؟", "إيه أكتر مرة حسيت فيها بالغيرة الإيجابية من نجاح حد وشجعتك تشتغل على نفسك؟", "عمرك دخلت مطعم أو كافيه وشوفت المنيو واتصدمت من الأسعار فطلبت مية؟", "مين أكتر شخص هنا لو ادّيته موبايلك مفتوح نص ساعة مش هتقلق؟", "إيه أكتر حاجة في يومك بتضيع وقتك وإنت عارف ومش بتبطلها؟", "عمرك قلت لحد 'في الطريق' وإنت لسه صاحي من النوم؟", "مين في القعدة دي أكتر واحد بيحب الدراما وبيكبّر المواضيع عشان الإثارة؟", "إيه أكتر موهبة نفسك كانت تبقى عندك؟", "عمرك عملت لايك بالغلط على صورة قديمة أوي لحد وإنت بتتفرج على حسابه؟", "مين أكتر شخص في القعدة دي بيضحكك من قلبك حتى وإنت زعلان؟", "إيه أكتر مرة ضيّعت فيها حاجة غالية وبعدين لقيتها في مكان غبي جداً؟", "عمرك جربت تعمل دايت وفشلت في نفس اليوم؟ بعد كام ساعة؟", "مين في القعدة دي بتحس إنه أكتر واحد صريح ومبيعرفش يجامل؟", "إيه أكتر حاجة بتخليك تحترم شخص من أول مقابلة؟", "عمرك اتفرجت على حلقة من مسلسل من ورا الشخص اللي متفق تتفرج معاه وعملت نفسك مشفتهاش؟", "مين أكتر واحد هنا بيعرف يطبخ أو يعمل أكل حلو فعلاً؟", "إيه أكتر حلم غريب حلمته وصحيت مستغرب منه لحد النهاردة؟", "عمرك سلمت على حد في الشارع بحماس وطلع مش هو؟ عملت إيه؟", "مين في القعدة دي لو اتخانق مع حد هيصالحه الأول؟", "إيه أكتر صفة فيك الناس بتمدحها دايماً؟", "عمرك خبّيت أكلك المفضل عشان محدش ياكله؟", "مين في القعدة دي أكتر واحد بيسرح وهو قاعد معانا؟", "إيه أكتر مغامرة مجنونة نفسك تجربها مرة في حياتك؟", "عمرك نسيت عيد ميلاد شخص قريب جداً منك واتصرفت إزاي؟", "مين في القعدة دي أكتر واحد مبيعرفش يخبي مشاعره ووشه بيفضحه؟", "إيه أكتر كلمة أو لزمة بتقولها كتير في كلامك؟", "عمرك شاركت في مسابقة أو تحدي وكسبت فيه بالصدفة؟", "مين في القعدة دي لو احتجت نصيحة عقلانية ومنطقية هتروحله؟", "إيه أكتر مرة حسيت فيها إن الحظ واقف جنبك بجد؟", "عمرك كسلت ترد على مكالمة وبعدها بعتّ رسالة 'معلش الموبايل كان صامت'؟", "مين في القعدة دي أكتر واحد بيصرف فلوسه بسرعة أول ما يقبض؟", "إيه أكتر فيلم أو كتاب غيّر نظرتك لحاجة في الحياة؟", "عمرك لبست حاجة بالمقلوب وخرجت بيها ومخدتش بالك غير متأخر؟", "مين في القعدة دي أكتر واحد عنده صبر وطولة بال؟", "إيه أكتر حاجة بتحس إنك شاطر فيها أكتر من أغلب الناس؟", "عمرك عملت نفسك مشغول في الموبايل عشان متفتحش كلام مع حد في مكان عام؟", "مين في القعدة دي أكتر واحد بيحب يجرب مطاعم وأكلات غريبة؟", "إيه أكتر مرة وقعت فيها في الشارع أو على السلم وحاولت تقوم بكرامتك؟", "عمرك اتأثرت برأي الناس فيك لدرجة إنك لغيت حاجة كنت حاببها؟", "مين في القعدة دي أكتر واحد لو اختفى يومين الكل هيقلق عليه؟", "إيه أكتر هدف مركز عليه الفترة دي ونفسك توصلّه؟", "عمرك فتحت التلاجة 5 مرات ورا بعض وإنت عارف إن مفيش حاجة جديدة فيها؟", "مين في القعدة دي أكتر واحد بيعرف يفصل بين الشغل والضحك؟", "إيه أكتر حاجة عملتها وكنت خايف منها بس لما عملتها طلعت سهلة؟", "عمرك بعتّ فويس نوت طويلة أوي وبعدين سمعتها واستغربت صوتك؟", "مين في القعدة دي أكتر واحد بتحب تقعد معاه قعدة هادية؟", "إيه أكتر عادة صحية نفسك تلتزم بيها ومكسل تبدأ؟", "عمرك كدبت بخصوص سنك أو طولك؟", "مين في القعدة دي أكتر واحد بيكره الصحو بدري؟", "إيه أكتر حاجة بتتمنى تحققها قبل ما السنة دي تخلص؟", "لو تقدر تعترف بحاجة صغيرة لطيفة لحد في القعدة دلوقتي، هتقول إيه؟"], "deep_night": ["إيه أكتر لحظة في حياتك حسيت فيها بسلام نفسي حقيقي وكنت مبسوط من قلبك؟", "لو تقدر تبعت رسالة لنسختك وإنت عندك 15 سنة، هتكتب فيها جملة واحدة تقول إيه؟", "إيه أكتر درس صعب الحياة علّمتهولك وغير طريقة تفكيرك للأبد؟", "إمتى آخر مرة حسيت فيها إنك فخور بنفسك بجد، وليه؟", "هل شايف إنك حالياً عايش الحياة اللي كنت بتتمناها، ولا لسه في الطريق؟", "إيه أكتر حاجة الناس بتفهمها عنك غلط عشان إنت مش بتتكلم عنها كتير؟", "مين الشخص اللي وجوده في حياتك فارق معاك جداً بس مقولتلهوش الكلام ده من زمان؟", "إيه الفرق بين شكلك وإنت وسط الناس، وشكلك وإنت لوحدك في أوضتك؟", "لو الدنيا وقفت النهاردة، إيه الحاجة اللي نفسك الناس تفتكرك بيها دايماً؟", "إيه أكتر خوف منعك تاخد خطوة مهمة في حياتك؟", "هل بتسامح بسهولة لما حد يجرحك، ولا بتنسى بصعوبة حتى لو عدّيتها؟", "إيه الحاجة البسيطة جداً اللي بتقدر تغيّر مودك في ثواني لما تكون متضايق؟", "إمتى حسيت إنك كبرت بجد وبقيت مسؤول عن نفسك؟", "لو كان عندك يوم واحد إضافي تقضيه مع شخص غاب عن حياتك أو سافر بعيد، هتعملوا إيه؟", "إيه أكتر صفة بتجذبك في أي إنسان وبتخليك تحترمه فوراً؟", "هل إنت من الناس اللي بتتعلق بالذكريات، ولا بتعرف تقفل الصفحة وتكمل؟", "إيه الحلم اللي كان نفسك تحققه وإنت صغير ولسه جواك شغف ليه؟", "إمتى آخر مرة قلت 'لا' لحاجة مكنتش عايزها عشان تحافظ على راحتك النفسية؟", "إيه أكتر حاجة ممتن لوجودها في حياتك النهاردة رغم أي ضغوط؟", "هل بتحس إنك بتسمع للناس أكتر ما بتلاقي حد يسمعلك؟", "إيه المعنى الحقيقي للنجاح من وجهة نظرك إنت، مش من وجهة نظر المجتمع؟", "لو حياتك كانت كتاب، هتسمي الفصل اللي إنت عايشه دلوقتي إيه؟", "إيه أكتر حاجة بتستنزف طاقتك اليومين دول ونفسك تتخلص منها؟", "هل خسرت شخص قبل كده وبعد فترة اكتشفت إن البُعد كان خير ليك؟", "إيه الكلمة اللي محتاج تسمعها من حد قريب منك النهاردة؟", "لو تقدر تزرع صفة واحدة في كل البشر، هتختار إيه؟", "إيه أكتر موقف أثبتلك مين صاحبك الحقيقي ومين اللي كان مجرد وقت؟", "هل بتحس إنك ظالم نفسك ومبتقدرش مجهودك كفاية؟", "إيه الحاجة اللي لو بدأت تعملها من بكرة، حياتك هتتحسن بشكل واضح خلال سنة؟", "لو قدامك دقيقة واحدة تشكر فيها حد قاعد في القعدة دي على موقف عمله معاك، هتقول لمين وإيه؟", "إيه أكتر حاجة اتغيرت في شخصيتك خلال آخر سنتين؟", "هل بتفضل تعرف الحقيقة حتى لو مؤلمة، ولا ساعات الراحة في عدم المعرفة؟", "إيه أكتر ذكرى في طفولتك لسه بتديك إحساس بالأمان كل ما تفتكرها؟", "لما بتتضايق جامد، بتحب تفضفض لحد ولا تقفل على نفسك وتهدى لوحدك؟", "إيه أكتر قرار صعب أخدته في حياتك وطلع في مصلحتك في الآخر؟", "هل شايف إن الفلوس بتشتري السعادة فعلاً ولا بتشتري الراحة بس؟", "إيه أكتر حاجة بتخليك تحس إن يومك كان ليه قيمة؟", "لو تقدر تغيّر قرار واحد في الماضي، هتغيّر إيه ولا هتسيب كل حاجة زي ما هي؟", "إيه أكتر صفة بتتمنى تكون موجودة في أصدقاء عمرك؟", "هل بتحس إن السوشيال ميديا قرّبتنا من بعض ولا بعّدتنا عن الواقع؟", "إيه أكتر مكان في الدنيا بتحس فيه إنك على طبيعتك 100%؟", "إمتى آخر مرة جربت حاجة جديدة تماماً لأول مرة في حياتك؟", "إيه أكتر حاجة بتخاف تضيع منك مع مرور الوقت؟", "هل بتؤمن إن الناس ممكن تتغير فعلاً، ولا الطبع بيغلب التطبع؟", "إيه أكتر نصيحة سمعتها وفضلت ماشي بيها في حياتك؟", "لما بتبص لنفسك في المراية، إيه أول حاجة بتقولها لنفسك؟", "إيه أكتر تحدي عدّيت بيه وخلاك أقوى مما كنت تتخيل؟", "هل بتحس إنك بتعيش اللحظة الحالية ولا دايماً مشغول بالتفكير في بكرة؟", "إيه الحاجة اللي لو عملتها كل يوم مش هتزهق منها أبداً؟", "إمتى حسيت إن ربنا عوضك بحاجة أحسن بكتير من اللي كنت بتتمناها؟", "إيه أكتر موقف خلاك تغيّر رأيك تماماً في شخص كنت فاكره بطريقة معينة؟", "هل بتعرف تعبّر عن مشاعرك بالكلام بسهولة، ولا بتعبّر بالأفعال أكتر؟", "إيه أكتر حاجة بتديك أمل لما الدنيا تضيق شوية؟", "لو تقدر تتعلم مهارة أو علم في ليلة واحدة، هتختار إيه وليه؟", "إيه أكتر حاجة بتحس إنها ناقصة في روتين حياتك دلوقتي؟", "هل بتعتبر نفسك شخص عقلاني ولا عاطفي في قراراتك المهمة؟", "إيه أكتر موقف بسيط من شخص غريب فرّحك ولسه فاكره؟", "إيه الحاجة اللي بتعملها عشان تشحن طاقتك لما تحس إنك فصلت؟", "هل فيه حلم قديم سيبته عشان الظروف ونفسك ترجعله؟", "إيه أكتر حاجة بتحترمها في والدك أو والدتك ونفسك تكون فيك؟", "لو معاك ساعة تتكلم فيها مع أي شخصية تاريخية أو عالم، هتختار مين وتسأله إيه؟", "إيه أكتر فرق حسيت بيه بين تفكيرك زمان وتفكيرك النهاردة؟", "هل بتحس إنك بتدي فرص تانية كتير للناس ولا بتقفل الباب بسرعة؟", "إيه أكتر حاجة بتتمنى تتعلمها عن نفسك السنة دي؟", "إمتى آخر مرة حسيت بامتنان حقيقي لصحتك أو لنعمة كنت واخدها أمر مسلم بيه؟", "إيه أكتر قيمة أو مبدأ في حياتك مستحيل تتنازل عنه؟", "لو تقدر تسيب رسالة صغيرة لنسختك بعد 10 سنين، هتقوله إيه؟", "إيه أكتر حاجة بتخليك تحس بالوحدة حتى وإنت وسط ناس كتير؟", "هل بتحس إن الصداقة الحقيقية بتبان في الفرح أكتر ولا في الشدة؟", "إيه أكتر حاجة بتفكر فيها قبل ما تنام بالليل؟", "هل فيه عادة وحشة قدرت تبطلها وكنت فخور بنفسك وقتها؟", "إيه أكتر كتاب أو قصة أو فيلم لمسك أوي وحسيت إنه بيتكلم عنك؟", "لو تقدر تساعد مجموعة من الناس بحاجة واحدة في إيدك، هتعمل إيه؟", "إيه أكتر حاجة بتخليك تبتسم تلقائياً لما تفتكرها؟", "هل بتحس إنك بتاخد رأي الناس في قراراتك ولا بتقرر لوحدك؟", "إيه أكتر لحظة حسيت فيها إن الصبر جاب نتيجة حلوة أوي؟", "لو الزمن وقف ليوم كامل وإنت الوحيد اللي بتتحرك، هتقضي اليوم ده في إيه؟", "إيه أكتر حاجة بتتمنى تبطل تقلق بشأنها؟", "هل شايف إن الغلطة بتعلّم أكتر ولا النصيحة؟", "إيه أكتر مكان نفسك تزوره وتقعد فيه أسبوع من غير موبايل؟", "إمتى حسيت إنك محتاج تبدأ صفحة جديدة مع نفسك؟", "إيه أكتر صفة بتتمنى الناس تحسها وهي قاعدة معاك؟", "هل بتحس إنك صبور مع نفسك زي ما إنت صبور مع غيرك؟", "إيه أكتر حاجة علمتك قيمة الوقت؟", "لو هتدي لنفسك تقييم من 10 على السنة اللي فاتت، هتديها كام وليه؟", "إيه أكتر جملة مريحة بتحب تقرأها أو تسمعها لما تكون مضغوط؟", "هل بتخاف من التغيير ولا بتحب البدايات الجديدة؟", "إيه أكتر ذكرى حلوة مع صحابك بتدفي قلبك كل ما تفتكرها؟", "لو تقدر تحذف صفة واحدة من العالم كله (زي الكدب أو الحسد)، هتختار إيه؟", "إيه أكتر حاجة حسيت إنها كانت صدفة وغيّرت مسار حياتك للأحسن؟", "هل بتلاقي صعوبة في إنك تطلب مساعدة من حد حتى لو محتاجها؟", "إيه أكتر شيء بيديك إحساس بالهدوء والسكينة؟", "لو هتوصف حياتك في 3 كلمات بس، هتختار إيه؟", "إيه أكتر حاجة نفسك تنجزها وتفرح بيها أهلك؟", "هل بتحس إنك بتفتكر اللحظات الحلوة أكتر ولا الوحشة؟", "إيه أكتر شخص ألهمك في حياتك وخلاك عايز تبقى أحسن؟", "إمتى آخر مرة قعدت مع نفسك نص ساعة من غير أي شاشة أو دوشة؟", "إيه أكتر وعد وعدته لنفسك وعايز تلتزم بيه فعلاً؟", "إيه الحاجة اللي بتحس إنها بتخلي القعدة دي مختلفة وحلوة النهاردة؟", "لو في إيدك تدعي دعوة واحدة وتستجاب فوراً للكل، هتدعي بإيه؟"], "dares": ["قلّد مشية وطريقة كلام الشخص اللي على يمينك لمدة 20 ثانية!", "اتكلم باللغة العربية الفصحى بس لحد ما ييجي دورك الجاي!", "غنّي مقطع من أغنية مشهورة بصوت أوبرالي درامي كأنك على مسرح!", "اشرب بوق مية وامسكه في بقك وحاول متضحكش لمدة 20 ثانية واللي جنبك بيقول نكتة!", "قول 3 مجاملات مبالغ فيها جداً للشخص اللي قدامك من غير ما تضحك!", "اعمل نفسك مذيع نشرة أخبار واحكي خبر عاجل عن القعدة دي لمدة 25 ثانية!", "الشلة تختارلك كلمة غريبة لازم تحطها في أي جملة تقولها لحد الدور الجاي!", "لف حوالين الكرسي بتاعك 3 مرات وبعدها امشي في خط مستقيم 5 خطوات!", "مثّل مشهد درامي حزين إن موبايلك وقع في البحر وإنت بتودّعه!", "اقعد من غير ما تبتسم ولا تضحك خالص لمدة 30 ثانية والكل يحاول يضحّكك!", "قول اسمك بالعكس وانطقه صح 3 مرات ورا بعض بسرعة!", "امسك أي حاجة قدامك (كوباية أو قلم) واعملها إعلان تليفزيوني حماسي كأنها اختراع القرن!", "قلّد صوت 3 حيوانات تختارهم القعدة ورا بعض!", "احكي نكتة بايخة جداً ولو محدش ضحك اعمل 5 ضغط (أو اسقف للكل بحماس)!", "اتكلم وإنت قافل سنانك على بعض ومش بتحرك شفايفك لمدة جولة كاملة!", "تحدّى الشخص اللي قدامك في 'حجر ورقة مقص' من 3 جولات، والخسران يسقف للفائز بحماس!", "اعمل نفسك روبوت بطاريته بتخلص واطلب من القعدة تشحنك بالكلام الحلو!", "قول أشهر السنة بالعكس بسرعة في 25 ثانية!", "ارسم شكل الشخص اللي على شمالك في ورقة أو في الهوا في 20 ثانية!", "كل ما حد يقول اسمك لحد الدور الجاي، لازم ترد وتقول: 'تحت أمرك يا فندم!' بصوت عسكري!", "بص في عين الشخص اللي قدامك واعملوا تحدي 'مين يرمش الأول'!", "اخترع راب سريع من 4 سطور فيه أسماء 3 أشخاص قاعدين معانا دلوقتي!", "قلّد مشهد مشهور من فيلم مصري من غير كلام وخلي القعدة تخمّنه في 30 ثانية!", "احكي موقف حقيقي حصلك بس بصوت واحد بيكلم طفل صغير!", "اعمل نفسك شيف مشهور ووصّفلنا طريقة عمل 'سندوتش جبنة' كأنها أكلة بـ 5000 جنيه!", "ثبّت إيدك فوق راسك لحد ما يخلص الدور اللي بعدك!", "قول جملة 'خيط حرير على حيط خليل' 5 مرات ورا بعض بسرعة من غير ما تتلخبط!", "تحدي التوازن: اقف على رجل واحدة وقول أسماء 5 أكلات بتحبها في 15 ثانية!", "اتكلم بلهجة صعيدي أو إسكندراني لحد ما ييجي دورك الجاي!", "اعمل صوت تعليق ماتش كورة حماسي كأن في جون جه في الدقيقة 90!", "اقرأ آخر رسالة عامة وصلتك (مش خاصة) بس كأنك بتلقي قصيدة شعر حزينة!", "قول 10 كلمات بتبدأ بحرف الميم في 20 ثانية!", "امشي من آخر الأوضة لحد مكانك كأنك بتمشي على القمر من غير جاذبية!", "قلّد صوت بياع خضار أو فاكهة في السوق وهو بينادي على بضاعته!", "احسب من 50 لحد 1 بالعكس (50، 49، 48...) بس انط كل 5 أرقام بصوت عالي!", "اعمل نفسك بتفتح هدية خيالية وورّينا رد فعلك المبالغ فيه كأنها عربية جديدة!", "قول جملة 'بطتنا بطت بطن بطتكم' 5 مرات بسرعة من غير غلطة!", "اتصوّر صورة جماعية مع اللي جنبك بأغرب وش مضحك تختاروه!", "مثّل إنك بتعدّي شارع زحمة جداً وإنت شايل 4 شنط تقيلة في 20 ثانية!", "قول 5 أسماء بلاد عربية من غير ما تستخدم حرف الألف (أو حاول في 20 ثانية)!", "اعمل نفسك مرشد سياحي وعرّفنا على الأوضة اللي إحنا قاعدين فيها كأنها معبد فرعوني!", "سمّعنا بيت شعر أو مثل شعبي بصوت راجل عجوز حكيم!", "قف وادي تحية ملكية لكل شخص قاعد في الأوضة بالاسم!", "قول أسماء كل اللي قاعدين معانا بس بالعكس (من آخر واحد لأول واحد) في 10 ثواني!", "اعمل نفسك في مقابلة شغل وبتقنع القعدة ليه يعيّنوك 'مدير الترفيه'!", "خلي اللي على يمينك يقولك 3 كلمات عشوائية وتألف منهم قصة قصيرة في 20 ثانية!", "اعمل صوت الميكروباص والمحصّل وهو بيلم الأجرة من القعدة!", "صفّق بإيقاع غريب وخلي القعدة تقلدك، واللي يغلط يصفّقلك!", "قول 5 حاجات حواليك لونها أبيض أو أسود وإنت مغمض عينك!", "احكي لنا خطتك السرية للسيطرة على العالم بصوت شرير أفلام كرتون!"], "wyr": [["تعيش سنة كاملة من غير إنترنت خالص", "تعيش سنة كاملة من غير ما تخرج من محافظتك"], ["تعرف الناس بتقول عليك إيه في ضهرك", "متعرفش أبداً وتعيش مرتاح البال"], ["تاخد مليون جنيه دلوقتي حالاً", "ترجع بالزمن 5 سنين بنفس خبرتك الحالية"], ["صاحب واحد بس جدع أوي", "50 صاحب بس علاقتكم سطحية"], ["تاكل أكلة واحدة بس طول عمرك", "متاكلش حلويات تاني أبداً"], ["تسافر الفضاء أسبوع", "تغوص لأعمق نقطة في المحيط بأمان"], ["تقدر تطير بس بسرعة المشي", "تجري بسرعة العربية بس على الأرض"], ["تشتغل شغلانة بتحبها بمرتب عادي", "شغلانة مش بتحبها بمرتب خيالي"], ["تبقى مشهور جداً وكل الناس عارفاك", "غني جداً ومحدش يعرفك"], ["تلبس لبس شتوي في عز الصيف يوم كامل", "لبس صيفي في عز التلج يوم كامل"], ["تقدر تقرأ أفكار الناس ومبتعرفش توقفها", "تقدر تختفي 10 دقايق في اليوم بس"], ["تضيع كل صورك اللي على الموبايل", "تضيع كل أرقام التليفونات اللي عندك"], ["تتكلم كل لغات العالم بطلاقة", "تفهم لغة الحيوانات كلها"], ["تعيش في عصر الفراعنة شهر", "تسافر للمستقبل سنة 2150 شهر"], ["تاكل أكل حراق جداً أسبوع", "أكل من غير ملح خالص أسبوع"], ["تبطّل شاي وقهوة طول عمرك", "تبطّل أكل الشارع والفاست فود طول عمرك"], ["تصحى كل يوم 5 الفجر بنشاط", "تنام براحتك بس دايماً متأخر عن مواعيدك"], ["تتحبس في مول كبير لوحدك ليلة كاملة", "في ملاهي فاضية ليلة كاملة"], ["كل ما تكدب صوتك يقلب صوت بطّة", "كل ما تكدب وشك يقلب أحمر فاقع"], ["تشوف فيلمك المفضل كأنه لأول مرة", "تسمع أغنيتك المفضلة كأنها لأول مرة"], ["بيت على البحر بس مفيهوش نت", "شقة في وسط الزحمة بس فيها كل الرفاهيات"], ["تكسب عربية أحلامك وممنوع تبيعها", "رحلات سفر مجانية لأي بلد لمدة 3 سنين"], ["تنجح في كل الامتحانات من غير مذاكرة", "تكسب في كل الألعاب اللي بتلعبها"], ["إجازة شهر مدفوعة الأجر بس لوحدك", "أسبوع واحد بس مع أحلى لمة وشلة"], ["ترجع أي موقف محرج 10 ثواني لورا وتصلحه", "تشوف 10 ثواني قدام في المستقبل"], ["دايماً يكون الجو شتا ومطر", "دايماً يكون الجو صيف وبحر"], ["تبقى أحسن طباخ في العالم", "أحسن لاعب كورة في العالم"], ["ميبقاش عندك موبايل لمدة شهر", "ميبقاش عندك سوشيال ميديا لمدة سنة"], ["تعيش في جزيرة هادية فيها كل حاجة", "تعيش في أكبر وأزحم مدينة في العالم"], ["متحتاجش تنام أبداً وتستفيد باليوم كله", "تنام 12 ساعة كل يوم وتصحى مليونير"], ["تنسى كل الأفلام اللي شوفتها وتعيدها", "تنسى كل الأكلات وتدوقها لأول مرة"], ["يبقى عندك زر 'إيقاف مؤقت' للوقت", "يبقى عندك زر 'تسريع' للأوقات المملة"], ["تمشي في الشارع ودايماً فيه مزيكا شغالة وراك", "كل ما تضحك يطلع صوت تصفيق من الهوا"], ["تعيش في بيت ذكي بالكامل بيتكلم معاك", "بيت ريفي بسيط وسط الزرع والهوا"], ["تقدر تاكل أي كمية من غير ما تتخن", "تشتري أي لبس ويطلع مقاسك بالظبط"], ["تزور كل محافظات مصر في رحلة واحدة", "تزور 3 دول أوروبية في أسبوع"], ["تبقى بطل فيلم أكشن", "تبقى بطل فيلم كوميدي مصري"], ["تشتغل 4 أيام في الأسبوع بس ساعات أطول", "تشتغل 6 أيام بس 4 ساعات في اليوم"], ["تمتلك مكتبة فيها كل كتب العالم", "تمتلك سينما خاصة في بيتك"], ["متتأخرش عن أي ميعاد تاني أبداً", "متنساش أي معلومة تقرأها تاني أبداً"], ["تتكلم بس بصوت عالي ليوم كامل", "تتكلم همس بس ليوم كامل"], ["تكسب تليفون جديد كل سنة مجاناً", "أكل مجاني من مطعمك المفضل طول السنة"], ["تتعلم العزف على أي آلة في يوم", "تتعلم الرسم الاحترافي في يوم"], ["تعيش من غير تكييف في الصيف", "تعيش من غير سخان مية في الشتا"], ["تكون أصغر واحد في عيلة كبيرة", "تكون أكبر واحد وإنت القائد"], ["تسافر بالقطر في رحلة طويلة حلوة", "تسافر بالطيارة وتوصل في ساعة"], ["تفتح مطعم أكل مصري مشهور", "تفتح كافيه وألعاب بورد جيمز للشباب"], ["تقدر تتحكم في الجو حواليك", "تقدر تصلّح أي جهاز بايظ بلمسة"], ["تعرف إجابة أي سؤال علمي فوراً", "تعرف تضحّك أي شخص زعلان فوراً"], ["تعيش يوم في عالم أفلام الكرتون", "تعيش يوم في عصر الأندلس والتاريخ"]], "five_sec": ["قول 3 أكلات مصرية بتحبها جداً!", "قول أسماء 3 أفلام لعادل إمام!", "قول 3 حاجات بتعملها أول ما تصحى من النوم!", "قول 3 أسباب تخليك تتأخر عن ميعاد!", "قول 3 حاجات بتلاقيها دايماً في شنطتك أو جيبك!", "قول أسماء 3 محافظات في مصر غير محافظتك!", "قول 3 صفات حلوة في الشخص اللي قاعد على يمينك!", "قول 3 حاجات بتعصبك في السوشيال ميديا!", "قول أسماء 3 لاعيبة كورة مصريين!", "قول 3 أعذار بتقولها لما متبقاش عايز تنزل خروجة!", "قول 3 حاجات لونها أحمر حواليك دلوقتي!", "قول أسماء 3 مسلسلات رمضانية مشهورة!", "قول 3 مشروبات بتطلبها في الكافيه!", "قول 3 حاجات بتشتريها من السوبر ماركت على طول!", "قول أسماء 3 دول عربية نفسك تزورها!", "قول 3 حاجات لو النت قطع بتعملها!", "قول 3 أغاني بتحب تسمعها في المواصلات!", "قول 3 كلمات بتقولها لما تتخض!", "قول أسماء 3 حيوانات بتبدأ بحرف الألف أو القاف!", "قول 3 حاجات مينفعش تخرج من البيت من غيرهم!", "قول 3 حاجات بتفرحك لما المصروف أو المرتب ينزل!", "قول 3 ألعاب كنت بتلعبها وإنت صغير!", "قول أسماء 3 مطربين مصريين!", "قول 3 حاجات بتحطها جوه السندوتش!", "قول 3 صفات في الصاحب الجدع!", "قول 3 أماكن خروج حلوة!", "قول 3 حاجات بتبوظ الدايت فوراً!", "قول 3 ألوان بتحب تلبسها!", "قول 3 كلمات مصرية بنقولها للسلام والترحيب!", "قول 3 حاجات نفسك تشتريها الشهر ده!", "قول أسماء 3 فواكه صيفية!", "قول 3 حاجات بتتعمل في المطبخ بالبيض!", "قول أسماء 3 شخصيات كرتون مشهورة!", "قول 3 حاجات بتاخدها معاك المصيف!", "قول أسماء 3 ماركات عربيات!", "قول 3 حاجات بتلاقيها في المدرسة أو الجامعة!", "قول 3 أكلات بتتاكل في رمضان!", "قول أسماء 3 رياضات غير كرة القدم!", "قول 3 حاجات لونها أخضر!", "قول أسماء 3 أنهار أو بحار!", "قول 3 حاجات بتعمل صوت عالي!", "قول أسماء 3 مهن في المستشفى أو المطار!", "قول 3 حاجات بتستخدمها في الشتا!", "قول أسماء 3 أفلام كوميدية مصرية!", "قول 3 حلويات شرقية!", "قول 3 حاجات بتلاقيها في الصالة دلوقتي!", "قول أسماء 3 كواكب في المجموعة الشمسية!", "قول 3 حاجات بتتقال في الأفراح المصرية!", "قول أسماء 3 أنواع عصاير فريش!", "قول 3 حاجات تخلي أي قعدة تبقى جامدة!"], "trivia": [["ما هي أكبر محافظة في مصر من حيث المساحة؟", "محافظة الوادي الجديد"], ["كم عدد ألوان قوس قزح؟", "7 ألوان"], ["ما هو الكوكب المعروف بالكوكب الأحمر؟", "المريخ"], ["في أي مدينة مصرية توجد قلعة قايتباي؟", "الإسكندرية"], ["ما هو أسرع حيوان بري في العالم؟", "الفهد (الشيتا)"], ["كم عدد لاعبي فريق كرة القدم داخل الملعب لكل فريق؟", "11 لاعب"], ["ما هي عاصمة المملكة المغربية؟", "الرباط"], ["ما هو أطول نهر في العالم؟", "نهر النيل"], ["كم عدد أيام السنة الكبيسة؟", "366 يوم"], ["ما هو المعدن السائل في درجة حرارة الغرفة؟", "الزئبق"], ["من هو الأديب المصري الوحيد الحاصل على جائزة نوبل في الأدب؟", "نجيب محفوظ"], ["ما هي أكبر قارة في العالم من حيث المساحة؟", "قارة آسيا"], ["كم عدد قلوب الأخطبوط؟", "3 قلوب"], ["في أي محافظة يقع معبد الكرنك؟", "الأقصر"], ["ما هو الغاز الذي تتنفسه النباتات في عملية البناء الضوئي؟", "ثاني أكسيد الكربون"], ["كم عدد حروف اللغة العربية؟", "28 حرفاً"], ["ما هي الدولة التي تُلقّب بأرض الشمس المشرقة؟", "اليابان"], ["ما هو أكبر عضو في جسم الإنسان؟", "الجلد"], ["في أي عام تم افتتاح قناة السويس لأول مرة؟", "عام 1869"], ["ما هو الحيوان الذي لا يستطيع القفز؟", "الفيل"], ["ما هي عاصمة الأردن؟", "عمّان"], ["كم ضلعاً للشكل السداسي؟", "6 أضلاع"], ["ما هو أقرب كوكب إلى الشمس؟", "عطارد"], ["من هو العالم المصري الحاصل على نوبل في الكيمياء عام 1999؟", "أحمد زويل"], ["كم عدد قارات العالم؟", "7 قارات"], ["ما هو الطائر الذي يستطيع الطيران للخلف؟", "طائر الطنان"], ["ما اسم أكبر محيط في العالم؟", "المحيط الهادئ"], ["كم دقيقة في اليوم الكامل (24 ساعة)؟", "1440 دقيقة"], ["في أي دولة تقع مدينة البتراء الأثرية؟", "الأردن"], ["ما هو الفيتامين الذي يأخذه الجسم من أشعة الشمس؟", "فيتامين د (D)"], ["ما هي المدينة المصرية التي تُلقب بعروس البحر المتوسط؟", "الإسكندرية"], ["كم عدد أسنان الإنسان البالغ عادةً؟", "32 سناً"], ["ما هو أصلب معدن طبيعي على وجه الأرض؟", "الألماس"], ["ما هي عاصمة إسبانيا؟", "مدريد"], ["أي حيوان يُعرف بسفينة الصحراء؟", "الجمل"], ["كم عدد السور في القرآن الكريم؟", "114 سورة"], ["ما هو الاسم القديم لمدينة الأقصر؟", "طيبة"], ["ما هو البحر الذي لا يغرق فيه الإنسان بسهولة بسبب ملوحته العالية؟", "البحر الميت"], ["كم عدد أرجل العنكبوت؟", "8 أرجل"], ["من الذي بنى الهرم الأكبر في الجيزة؟", "الملك خوفو"], ["ما هي أصغر دولة في العالم من حيث المساحة؟", "الفاتيكان"], ["كم عدد حلقات العلم الأولمبي؟", "5 حلقات"], ["ما هو الصوت الذي يصدره الأسد؟", "الزئير"], ["في أي مدينة مصرية يقع السد العالي؟", "أسوان"], ["ما هي عملة اليابان؟", "الين الياباني"], ["كم ثانية في الساعة الواحدة؟", "3600 ثانية"], ["ما هو أكبر حيوان ثديي على وجه الأرض؟", "الحوت الأزرق"], ["ما هي عاصمة إيطاليا؟", "روما"], ["أي كوكب في المجموعة الشمسية يتميز بحلقاته الواضحة؟", "زحل"], ["في أي مدينة مصرية يوجد معبد إسنا الشهير؟", "مدينة إسنا بمحافظة الأقصر"]]}, "spy": {"أكلات ومشروبات 🍽️": ["كشري", "ملوخية", "محشي ورق عنب", "فول وطعمية", "شاورما", "بيتزا", "حواوشي", "فتة", "أم علي", "كنافة", "بسبوسة", "أرز بلبن", "عصير قصب", "شاي بلبن", "مانجا", "بطيخ", "سمك مشوي", "كباب وكفتة", "مكرونة بشاميل", "فطير مشلتت"], "أماكن وخروجات 📍": ["السينما", "المول", "حديقة الحيوان", "الأهرامات", "الشاطئ", "المطار", "المستشفى", "المدرسة", "الملاهي", "المتحف", "محطة القطر", "السوبر ماركت", "الكافيه", "الاستاد", "المكتبة", "النادي", "الجيم", "المسرح", "سوق الخضار", "الكورنيش"], "حيوانات 🦁": ["أسد", "فيل", "زرافة", "بطريق", "دولفين", "قرد", "تمساح", "صقر", "قطة", "كلب", "جمل", "حصان", "أرنب", "سلحفاة", "باندا", "نمر", "كنغر", "طاووس", "ببغاء", "فراشة"], "مهن ووظائف 💼": ["دكتور", "مهندس", "مدرس", "طيار", "شيف", "محامي", "صحفي", "مصور", "نجار", "ميكانيكي", "سواق تاكسي", "مبرمج", "مذيع", "حلاق", "خياط", "رائد فضاء", "صيدلي", "حارس مرمى", "ممثل", "رجل إطفاء"], "أفلام ومسلسلات 🎬": ["اللمبي", "عسل أسود", "إكس لارج", "الفيل الأزرق", "صعيدي في الجامعة الأمريكية", "غبي منه فيه", "مرجان أحمد مرجان", "التجربة الدنماركية", "الكبير أوي", "لن أعيش في جلباب أبي", "بكّار", "بوجي وطمطم", "تيمور وشفيقة", "همام في أمستردام", "الناظر", "فول الصين العظيم", "جاءنا البيان التالي", "إسماعيلية رايح جاي", "المصلحة", "الجزيرة"], "حاجات في البيت 🏠": ["التلاجة", "التكييف", "الغسالة", "المروحة", "الريموت", "الشاحن", "البوتاجاز", "المكواة", "المكنسة", "المرآة", "السجادة", "المخدة", "الستارة", "الساعة", "الترابيزة", "البلكونة", "الكنبة", "الدولاب", "الكاتل", "اللمبة"]}, "charades": ["عسل أسود", "الناظر", "اللمبي", "غبي منه فيه", "فول الصين العظيم", "إكس لارج", "صعيدي في الجامعة الأمريكية", "همام في أمستردام", "جاءنا البيان التالي", "مرجان أحمد مرجان", "التجربة الدنماركية", "أمير البحار", "بوشكاش", "عمر وسلمى", "ألف مبروك", "زكي شان", "جعلتني مجرماً", "مطب صناعي", "حرامية في تايلاند", "الباشا تلميذ", "بوحة", "تيتو", "الجزيرة", "الفيل الأزرق", "ولاد رزق", "كيرة والجن", "تراب الماس", "الكبير أوي", "لن أعيش في جلباب أبي", "رأفت الهجان", "بكّار", "عالم سمسم", "يوميات ونيس", "راجل وست ستات", "القرش الأبيض لليوم الأسود", "اللي فات مات", "عصفور في اليد خير من عشرة على الشجرة", "القرد في عين أمه غزال", "الباب اللي يجيلك منه الريح سده واستريح", "تيتي تيتي زي ما رحتي جيتي", "اللي على راسه بطحة يحسس عليها", "ضرب عصفورين بحجر", "يا خبر بفلوس بكرة يبقى ببلاش", "إمشي عدل يحتار عدوك فيك", "صاحب بالين كداب", "سبايدر مان", "باتمان", "توم وجيري", "الأسد الملك", "علاء الدين", "شريك", "سبونج بوب", "كابتن ماجد", "بياع تين شوكي", "سواق ميكروباص", "دكتور أسنان", "مصور أفراح", "معلق كورة", "حكم ماتش", "شيف بيقلب فطير", "واحد نسي مفتاحه بره البيت", "واحد ماشي في زحمة المترو", "واحد بيتصور سيلفي في الهوا", "واحد بيحاول يقتل ناموسة", "واحد بياكل ملوخية سخنة", "واحد بيذاكر ليلة الامتحان", "واحد بيتزحلق على التلج", "واحد بيلعب تنس طاولة", "واحد بيحاول يفتح برطمان مقفول جامد", "واحد بيعدي شارع زحمة", "واحد بيدوّر على نضارته وهي فوق راسه", "واحد بيدفع الحساب وبيحلف على صاحبه", "واحد سقعان أوي في الشتا", "واحد بيشجع منتخب مصر", "واحد بيصيد سمك"], "who": ["مين فينا أكتر واحد بيتأخر على المواعيد دايماً؟", "مين فينا أكتر واحد بيصرف فلوسه على الأكل؟", "مين فينا أكتر واحد صوته عالي وهو بيضحك؟", "مين فينا أكتر واحد بينام في أي مكان وفي أي وقت؟", "مين فينا أكتر واحد بيضيع موبايله أو مفاتيحه؟", "مين فينا أكتر واحد ممكن يصبح مليونير في المستقبل؟", "مين فينا أكتر واحد بيبعت ريكوردات طويلة أوي؟", "مين فينا أكتر واحد بيكسل يرد على الرسايل؟", "مين فينا أكتر واحد بيعرف يفاصل وياخد أحسن سعر؟", "مين فينا أكتر واحد دايماً جعان حتى بعد ما ياكل؟", "مين فينا أكتر واحد ممكن يتوه في مكان راحه قبل كده؟", "مين فينا أكتر واحد بيعرف يحفظ الأسرار؟", "مين فينا أكتر واحد بيحب الشتا والبطانية؟", "مين فينا أكتر واحد بيجهز نفسه في ساعتين قبل أي خروجة؟", "مين فينا أكتر واحد بيعمل شاي أو قهوة مظبوطة؟", "مين فينا أكتر واحد بيضحّك القعدة كلها؟", "مين فينا أكتر واحد بيتعصب بسرعة بس بيهدى في ثانية؟", "مين فينا أكتر واحد لو مسك المايك في فرح مش هيسيبه؟", "مين فينا أكتر واحد بينسى أسماء الناس؟", "مين فينا أكتر واحد بيصور الأكل قبل ما يبدأ ياكل؟", "مين فينا أكتر واحد بيعرف يتصرف في المواقف الصعبة؟", "مين فينا أكتر واحد بيبوظ الدايت من أول يوم؟", "مين فينا أكتر واحد بيحب السفر والمغامرات؟", "مين فينا أكتر واحد بيقول 'أنا جاي في الطريق' وهو لسه في البيت؟", "مين فينا أكتر واحد بيحب أفلام الرعب؟", "مين فينا أكتر واحد بيتحمس للألعاب الجماعية ومبيحبش يخسر؟", "مين فينا أكتر واحد ذوقه حلو أوي في اللبس؟", "مين فينا أكتر واحد بيدخل السوبر ماركت يجيب حاجة يطلع بـ 10 حاجات؟", "مين فينا أكتر واحد بيقعد على الموبايل لحد الفجر؟", "مين فينا أكتر واحد لو احتجته الساعة 3 بالليل هتلاقيه؟", "مين فينا أكتر واحد بيغير رأيه بعد ما يتفق؟", "مين فينا أكتر واحد ممكن يشتهر على السوشيال ميديا؟", "مين فينا أكتر واحد بيعرف يطبخ أكل حلو فعلاً؟", "مين فينا أكتر واحد بيدخل أي مكان يعمل صحاب جداد؟", "مين فينا أكتر واحد بيبقى هادي جداً في الزحمة؟", "مين فينا أكتر واحد بيفتكر أعياد الميلاد والمناسبات؟", "مين فينا أكتر واحد بيحب النقاش والجدال؟", "مين فينا أكتر واحد بيشتري حاجات أونلاين كتير؟", "مين فينا أكتر واحد بيحكي القصة بتفاصيل كتير أوي؟", "مين فينا أكتر واحد دايماً معاه شاحن أو مناديل ينقذ الكل؟", "مين فينا أكتر واحد بيحب القهوة أكتر من أي حاجة؟", "مين فينا أكتر واحد بياخد قرارات جريئة فجأة؟", "مين فينا أكتر واحد بيتأثر بالأفلام الحزينة؟", "مين فينا أكتر واحد بيسرح وهو قاعد في نص الكلام؟", "مين فينا أكتر واحد بيعرف يقلّد الناس بطريقة تضحّك؟", "مين فينا أكتر واحد بينام قبل ما الفيلم يخلص؟", "مين فينا أكتر واحد بيخطط للخروجات والرحلات؟", "مين فينا أكتر واحد عنده طاقة إيجابية دايماً؟", "مين فينا أكتر واحد بيجامل الناس بلطف؟", "مين فينا أكتر واحد القعدة متكملش من غيره؟"], "never": ["عمرك نمت في المواصلات وفاتتك المحطة؟", "عمرك بعتّ رسالة في الجروب الغلط وندمت؟", "عمرك سلمت على حد في الشارع بحماس وطلع مش هو؟", "عمرك عملت نفسك نايم عشان متردش على حد؟", "عمرك نسيت اسم شخص وإنت بتكلمه وفضلت تقوله يا باشا؟", "عمرك دخلت أوضة ونسيت إنت داخل تجيب إيه؟", "عمرك أكلت آخر حتة في التلاجة وعملت نفسك مش عارف مين أكلها؟", "عمرك ضحكت في موقف جد جداً ومقدرتش تمسك نفسك؟", "عمرك عملت لايك بالغلط على صورة قديمة لحد وإنت بتتفرج على حسابه؟", "عمرك جربت تطبخ أكلة واتحرقت منك؟", "عمرك لبست حاجة بالمقلوب وخرجت بيها؟", "عمرك اتفرجت على مسلسل كامل في يومين من غير نوم؟", "عمرك قلت 'في الطريق' وإنت لسه ملبستش؟", "عمرك وقعت في مكان عام وحاولت تقوم كأن محصلش حاجة؟", "عمرك اشتريت حاجة أونلاين ووصلتلك شكلها غريب جداً؟", "عمرك فتحت التلاجة 5 مرات في نص ساعة على أمل تلاقي حاجة جديدة؟", "عمرك نسيت الموبايل في مكان ورجعت تجري تجيبه؟", "عمرك دورت على موبايلك أو نضارتك وهما في إيدك أو فوق راسك؟", "عمرك عملت دايت وبوظته في نفس اليوم بالليل؟", "عمرك سهرت للفجر وبعدين رحت شغلك أو جامعتك مواصل؟", "عمرك كلمت نفسك بصوت عالي وحد سمعك؟", "عمرك ضيّعت شاحنك واستلفت شاحن حد ومرجعتهوش؟", "عمرك روحت محل ونسيت إنت كنت عايز تشتري إيه؟", "عمرك غنّيت بصوت عالي وإنت فاكر إن مفيش حد في البيت وطلع فيه حد؟", "عمرك كسرت حاجة في البيت وحاولت تصلّحها أو تخبيها؟", "عمرك ضحكت على نكتة وإنت مفهمتهاش أصلاً؟", "عمرك نمت وإنت ماسك الموبايل ووقع على وشك؟", "عمرك رحت مشوار غلط أو ركبت مواصلة في الاتجاه العكس؟", "عمرك دخلت مطعم وشوفت الأسعار وخرجت بشياكة؟", "عمرك أكلت أكل ساقع من التلاجة مباشرة عشان مكسل تسخنه؟", "عمرك حاولت تقنع حد بمعلومة وفي الآخر طلعت غلط؟", "عمرك كتبت رسالة طويلة ومسحتها كلها؟", "عمرك استنيت حد أكتر من ساعة؟", "عمرك عملت نفسك فاهم أغنية إنجليزي وإنت بتهبد الكلام؟", "عمرك ركبت لعبة في الملاهي وندمت أول ما بدأت؟", "عمرك نسيت الباسورد بتاع حسابك واضطريت تغيّره 3 مرات؟", "عمرك روحت المدرسة أو الشغل في يوم إجازة بالغلط؟", "عمرك أكلت حاجة مش عاجباك مجاملة للشخص اللي عملها؟", "عمرك خبّيت شوكولاتة أو سناكس عشان محدش ياكلها؟", "عمرك عملت صوت رنة الموبايل عشان تهرب من قعدة مملة؟", "عمرك اتفرجت على فيلم رعب بالليل وخفت تقوم تطفي النور؟", "عمرك جريت ورا أتوبيس أو ميكروباص وفي الآخر مشي وسابك؟", "عمرك قرأت رسالة من بره ومردتش غير بعد يومين؟", "عمرك لعبت لعبة جماعية وخسرت فيها بس فضلت تضحك؟", "عمرك حاولت تصلّح جهاز بايظ فبوظته أكتر؟", "عمرك نمت على الكنبة في الصالة وصحيت الصبح متكسر؟", "عمرك قعدت في فرح متعرفش فيه غير العريس أو العروسة بس؟", "عمرك قلت 'دي آخر حلقة وهنام' وخلصت 4 حلقات؟", "عمرك نسيت تشحن موبايلك قبل خروجة مهمة وفضل على 5%؟", "عمرك ضحكت على نفسك من قلبك بسبب موقف عبيط عملته؟"], "bomb": ["أكلات مصرية شعبية", "محافظات مصر", "فواكه", "خضروات", "حيوانات في الغابة", "حاجات موجودة في المطبخ", "أفلام مصرية كوميدية", "لاعيبة كورة عالميين أو مصريين", "دول عربية", "دول أوروبية", "ماركات عربيات", "مشروبات سخنة أو ساقعة", "حلويات شرقية وغربية", "حاجات بتتلبس في الشتا", "حاجات بتاخدها المصيف", "مهن ووظائف", "ألوان", "حاجات في الأوضة دلوقتي", "أسماء ولاد بحرف الميم", "أسماء بنات بحرف السين أو الألف", "شخصيات كرتون", "أجهزة كهربائية في البيت", "تطبيقات على الموبايل", "حاجات بتشتريها من السوبر ماركت", "رياضات مختلفة", "مطربين عرب", "مسلسلات مصرية", "حاجات لونها أبيض", "حاجات لونها أحمر", "وسائل مواصلات", "طيور وحشرات", "حاجات بتلاقيها في الشنطة", "أماكن للخروج", "ألعاب زمان", "أسماء أنهار أو بحار", "حاجات بتعمل صوت", "أكلات باللحمة أو الفراخ", "حاجات في المدرسة أو الجامعة", "كلمات مصرية بنقولها للصحاب", "أدوات مكتبية", "عواصم دول", "حاجات بتتعمل باللبن", "أسماء ممثلين مصريين", "حاجات في الحمام", "حاجات بتحتاج كهرباء"], "wheel": [{"label": "خدمة القعدة 🥤", "short": "خدمة 🥤", "color": "#FF477E", "items": ["قوم هات كوباية مية ساقعة لكل واحد عايز يشرب في القعدة دلوقتي!", "إنت المسؤول عن صب الشاي أو العصير للكل في الجولة دي!", "قوم لم أي كوبايات أو مناديل فاضية حواليكم وودّيها المطبخ!", "اعمل كوباية شاي أو قهوة مظبوطة للفائز (أو لأكبر واحد في القعدة)!", "قوم ظبّط التكييف أو المروحة أو الإضاءة زي ما القعدة تطلب!", "جهّز طبق سناكس أو لب أو فاكهة من المطبخ وهاته للقعدة!", "هات شاحن أو مناديل لأي حد محتاج دلوقتي بشياكة!", "إنت الجرسون الرسمي للقعدة لمدة 10 دقايق: أي حد يعوز مية تجيبله!", "قوم افتح الباب أو ناول أي حاجة بعيدة عن القاعدين لمدة جولتين!", "رتّب الكراسي أو المخدات اللي متبهدلة في القعدة!", "وزّع مية ساقعة على اللي على يمينك واللي على شمالك مع ابتسامة عريضة!", "لو فيه أكل أو حلويات في التلاجة، قوم هاتهم وقدّمهم للكل بترحيب!"]}, {"label": "طلبات خفيفة 🛍️", "short": "طلبات 🛍️", "color": "#FFB703", "items": ["عازم القعدة على كيس شيبسي أو لب من أقرب سوبر ماركت (أو في الخروجة الجاية)!", "عليك تجيب أزازة بيبسي أو عصير للقعدة المرة دي أو أول ما تنزل!", "هات شوكولاتة أو بسكوت صغير للفائز في الجولة دي!", "لو نازل أي مشوار بكرة، عليك تجيب حاجة ساقعة للقاعدين!", "خلي الفائز يختار أغنية أو فيديو ويشغله من موبايلك دلوقتي!", "إنت اللي هتختار وتطلب الأكل لو القعدة قررت تطلب دليفري النهاردة!", "اعمل للفائز كوباية عصير أو نسكافيه على ذوقه!", "لو القعدة فيها حلويات أو تسالي، قدّم أول حتة للفائز قبل نفسك!", "عليك تصوّر صورة جماعية شيك للقعدة كلها وتبعتها على الجروب!", "جيب 3 كوبايات مية من المطبخ ووزعهم على أكتر 3 عطشانين!", "هاتلك قلم وورقة واكتب أسماء القعدة والنقط وإنت الحكم الجولة الجاية!", "اعزم اللي كسبك على كوباية شاي أو قهوة في أقرب قعدة!"]}, {"label": "حركات وضحك 🎭", "short": "حركات 🎭", "color": "#00BBF9", "items": ["قف وسقف للفائز بحماس لمدة 10 ثواني وقوله: 'إنت الأسد بتاع القعدة!'", "امشي في الأوضة 5 خطوات كأنك بتمشي على القمر بالتصوير البطيء!", "اقعد 30 ثانية من غير ما تبتسم ولا تضحك والكل يحاول يضحّكك!", "اقف على رجل واحدة لمدة 15 ثانية وإنت بتقول أسماء 5 أكلات!", "قلّد مشية وطريقة كلام الشخص اللي على يمينك لمدة 15 ثانية!", "اعمل نفسك مذيع نشرة أخبار وقول خبر عاجل عن خسارتك في اللعبة دي!", "خلي إيدك فوق راسك لحد ما الجولة الجاية تبدأ!", "قلّد صوت 3 حيوانات تختارهم القعدة ورا بعض!", "ارسم شكل الفائز في الهوا بإيدك وقوله إيه أجمل حاجة في الرسمة!", "اعمل نفسك بطاريتك بتخلص زي الروبوت لحد ما القعدة تسقفلك!", "ادي تحية عسكرية لكل شخص قاعد في الأوضة بالاسم!", "امسك أي كوباية أو قلم واعملهم إعلان تليفزيوني حماسي لمدة 15 ثانية!"]}, {"label": "كلام ولزمات 🗣️", "short": "كلام 🗣️", "color": "#9B5DE5", "items": ["اتكلم باللغة العربية الفصحى بس لحد ما تخلص الجولة الجاية!", "لازم تختم أي جملة تقولها بكلمة 'يا فندم!' لمدة 5 دقايق!", "قول جملة 'خيط حرير على حيط خليل' 5 مرات بسرعة من غير غلطة!", "قول اسمك بالعكس 3 مرات ورا بعض بسرعة!", "امدح الفائز بـ 3 جمل مبالغ فيها جداً وإنت باصصله من غير ما تضحك!", "اتكلم بلهجة صعيدي أو إسكندراني لحد الجولة الجاية!", "قول أسماء كل اللي قاعدين بالعكس في 10 ثواني!", "غنّي سطرين من أغنية طفولة مشهورة بصوت حماسي!", "كل ما حد يناديك لمدة 5 دقايق، ترد وتقول: 'تحت أمرك يا معلم!'", "قول جملة 'بطتنا بطت بطن بطتكم' 4 مرات بسرعة!", "احكي موقف مضحك حصلك في 20 ثانية بس بصوت همس!", "اخترع لقب جديد للفائز وناديه بيه لآخر القعدة!"]}, {"label": "سؤال إجباري 😳", "short": "سؤال 😳", "color": "#F15BB5", "items": ["اعترف بصراحة: إيه أكتر موقف محرج حصلك الشهر ده؟", "مين أكتر شخص في القعدة دي كنت بتخاف منه أو بتتكسف منه زمان؟", "إيه آخر حاجة بحثت عنها على جوجل أو يوتيوب؟ قول بصراحة!", "إيه أكتر كدبة بيضا قلتها عشان تهرب من مشوار أو خروجة؟", "مين أكتر واحد في القعدة دي لو طبخ أكلة مش هتجازف تاكلها؟", "إيه أكتر لقب مضحك كانوا بينادوك بيه وإنت صغير؟", "لو موبايلك اتفتح دلوقتي، إيه أكتر صورة مضحكة عندك؟ اوصفها!", "عمرك سلمت على حد في الشارع وطلع متعرفوش؟ احكي الموقف!", "إيه أكتر حاجة غريبة عملتها وإنت لوحدك في البيت؟", "مين أكتر واحد هنا بتتأخر بسببه في الخروجات؟", "إيه أسوأ هدية جاتلك واضطريت تمثّل إنها عجبتك؟", "إيه أكتر أكلة كل الناس بتحبها وإنت مش بتطيقها خالص؟"]}, {"label": "صراحة سريعة 🔥", "short": "صراحة 🔥", "color": "#00D68F", "items": ["اختار أكتر شخص في القعدة بتثق فيه وقوله سبب واحد قدام الكل!", "قول صفة حلوة وصفة مضحكة في الشخص اللي قاعد على شمالك!", "اعترف: كم ساعة بتقعد على الموبايل في اليوم بجد؟", "مين أكتر واحد في القعدة دي شايف إنه أنجح واحد فينا بعد 5 سنين؟", "قولنا أكتر قرار أخدته بسرعة وضحكت على نفسك بعده!", "لو معاك 1000 جنيه لازم تصرفهم على واحد بس من القعدة دي، هتختار مين؟", "اعترف: إيه أكتر عادة بتعملها قبل النوم ومحدش يعرفها؟", "مين في القعدة دي أكتر واحد بيضحّكك من قلبك؟", "إيه أكتر حاجة صرفت عليها فلوس وندمت بعدها؟", "لو هتبدّل حياتك مع شخص واحد من القعدة ليوم واحد، تختار مين وليه؟", "إيه أكتر حلم غريب حلمته مؤخراً ولسه فاكره؟", "قولنا مين أكتر شخص هنا بيدّي نصايح حلوة ومبيعملش بيها!"]}]};
+
+    const DECK_META = {
+      family_home: { name: "قعدة البيت والعيلة", icon: "🏠", color: "#0284C7", type: "text" },
+      cousins:     { name: "ولاد العم والعمة",   icon: "🫶", color: "#9333EA", type: "text" },
+      five_sec:    { name: "تحدي 5 ثواني",       icon: "⏱️", color: "#EA580C", type: "5sec" },
+      trivia:      { name: "معلومات وسرعة",      icon: "🧠", color: "#0D9488", type: "trivia" },
+      truth_open:  { name: "صراحة على المكشوف",  icon: "🔥", color: "#DC2626", type: "text" },
+      dares:       { name: "أحكام وتحديات",      icon: "😈", color: "#D97706", type: "dare" },
+      wyr:         { name: "لو خيروك",           icon: "🤔", color: "#4F46E5", type: "wyr" },
+      deep_night:  { name: "فضفضة وسهرة",        icon: "🌙", color: "#4338CA", type: "text" }
+    };
+
+    const STORE = {
+      players: "dorak_v5_players",
+      customQ: "dorak_v5_customq",
+      favs:    "dorak_v5_favs",
+      account: "dorak_v5_account"
+    };
+
+    function loadLS(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+    function saveLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+    let players = loadLS(STORE.players, []);
+    let customQ = loadLS(STORE.customQ, []); // [{id, deck, text}]
+    let favs    = loadLS(STORE.favs, []);    // [{deckName, text}]
+    let account = loadLS(STORE.account, null);
+
+    // =========================================================================
+    // AUDIO ENGINE (FAST, ZERO EXTERNAL FILES)
+    // =========================================================================
+    let soundOn = true;
+    let actx = null;
+    function getCtx() {
+      if (!soundOn) return null;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        return actx;
+      } catch { return null; }
+    }
+    function beep(freq, dur, type = "sine", vol = 0.07, delay = 0) {
+      const c = getCtx(); if (!c) return;
+      const t = c.currentTime + delay;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    const SFX = {
+      tap:  () => beep(560, 0.05, "triangle", 0.05),
+      ok:   () => { beep(523, 0.09, "sine", 0.08, 0); beep(659, 0.12, "sine", 0.08, 0.07); beep(784, 0.16, "sine", 0.08, 0.14); },
+      tick: () => beep(760, 0.035, "square", 0.04),
+      bad:  () => { beep(220, 0.14, "sawtooth", 0.07, 0); beep(160, 0.2, "sawtooth", 0.07, 0.12); },
+      boom: () => { beep(140, 0.22, "sawtooth", 0.11, 0); beep(90, 0.35, "sawtooth", 0.11, 0.12); beep(70, 0.4, "square", 0.08, 0.24); }
+    };
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+      toast(soundOn ? "الصوت شغال 🔊" : "الصوت مقفول 🔇");
+    });
+
+    // =========================================================================
+    // HELPERS, SPLASH, TOAST & MODALS
+    // =========================================================================
+    let toastT = null;
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    const splashEl = document.getElementById("splash");
+    function hideSplash() { splashEl.classList.add("hide"); }
+    splashEl.addEventListener("click", hideSplash);
+    setTimeout(hideSplash, 1050);
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.dataset.close)));
+    document.querySelectorAll(".modal-bg").forEach(bg => {
+      bg.addEventListener("click", e => {
+        if (e.target === bg && bg.id !== "wheelModal") bg.classList.remove("open");
+      });
+    });
+
+    // Bottom Tabs
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        SFX.tap();
+        document.querySelectorAll(".nav-item").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        window.scrollTo({ top: 0 });
+      });
+    });
+
+    // Home Filter Pills
+    document.querySelectorAll(".f-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        SFX.tap();
+        document.querySelectorAll(".f-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        const f = chip.dataset.filter;
+        document.querySelectorAll(".sec-block").forEach(sec => {
+          sec.style.display = (f === "all" || sec.dataset.sec === f) ? "block" : "none";
+        });
+      });
+    });
+
+    // =========================================================================
+    // SMART PROFANITY FILTER + CREATIVE ADD QUESTION
+    // =========================================================================
+    const BAD_PATTERNS = [
+      "شرموط","متناك","منيوك","خول","عرص","كسم","كس ام","زب","طيز","بزاز","شرمط","قحب","منيك","يلعن","انيك","نيك","وسخ","سكس","بورن","اباحي","ممحون","ديوث","معرص","قواد","زنا","عاهر",
+      "fuck","shit","bitch","porn","sex","dick","pussy","asshole","bastard","slut","whore","nude",
+      "kosom","kos om","sharmoot","sharmot","metnak","5awal","khawal","3ars","aars","teez","zob","neek","nik","a7a","aha","m3rs"
+    ];
+
+    function isCleanText(raw) {
+      if (/(https?:\/\/|www\.|\.com|\.net|\.org)/i.test(raw)) return { ok: false, reason: "ممنوع إضافة روابط في الأسئلة 🛡️" };
+      if (/\d{8,}/.test(raw.replace(/[\s\-+]/g, ""))) return { ok: false, reason: "ممنوع كتابة أرقام تليفونات 🛡️" };
+      const norm = raw
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0640]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/(.)\1{2,}/g, "$1");
+      const compact = norm.replace(/[\s._\-*\/\\]+/g, "");
+      for (const bad of BAD_PATTERNS) {
+        const bNorm = bad.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+        if (norm.includes(bNorm) || compact.includes(bNorm.replace(/\s+/g, ""))) {
+          return { ok: false, reason: "عذراً! السؤال فيه كلام غير مناسب لقعدات العيلة والصحاب 🛡️" };
+        }
+      }
+      return { ok: true };
+    }
+
+    function updateDeckBadges() {
+      Object.keys(DECK_META).forEach(k => {
+        const el = document.getElementById("cnt_" + k);
+        if (!el) return;
+        const base = DATA.decks[k].length;
+        const extra = customQ.filter(q => q.deck === k).length;
+        const suffix = k === "five_sec" ? "تحدي" : k === "dares" ? "حكم" : k === "wyr" ? "اختيار" : "سؤال";
+        el.textContent = `${base + extra} ${suffix}`;
+      });
+    }
+
+    function renderMyAdded() {
+      const wrap = document.getElementById("myAddedWrap");
+      const list = document.getElementById("myAddedList");
+      if (!customQ.length) { wrap.style.display = "none"; return; }
+      wrap.style.display = "block";
+      list.innerHTML = customQ.map(q => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--surface-2); padding:7px 10px; border-radius:12px; font-size:0.82rem;">
+          <div style="min-width:0;">
+            <span style="color:var(--gold); font-weight:800;">${DECK_META[q.deck]?.icon || "✨"}</span>
+            <span>${esc(q.text)}</span>
+          </div>
+          <button type="button" data-del-cq="${q.id}" style="background:rgba(255,71,126,0.25); color:#ffb3c6; border:none; border-radius:8px; padding:3px 8px; cursor:pointer; font-family:inherit; font-weight:800;">حذف</button>
+        </div>
+      `).join("");
+      list.querySelectorAll("[data-del-cq]").forEach(b => {
+        b.addEventListener("click", () => {
+          customQ = customQ.filter(x => String(x.id) !== b.dataset.delCq);
+          saveLS(STORE.customQ, customQ);
+          updateDeckBadges();
+          renderMyAdded();
+          toast("تم حذف السؤال");
+        });
+      });
+    }
+
+    function openAddQ(presetDeck) {
+      SFX.tap();
+      if (presetDeck && document.querySelector(`#addQDeck option[value="${presetDeck}"]`)) {
+        document.getElementById("addQDeck").value = presetDeck;
+      }
+      document.getElementById("addQText").value = "";
+      document.getElementById("addQErr").textContent = "";
+      renderMyAdded();
+      openModal("addQModal");
+    }
+
+    document.getElementById("openAddQBtn").addEventListener("click", () => openAddQ());
+    document.getElementById("deckAddQBtn").addEventListener("click", () => openAddQ(activeDeckKey));
+
+    document.getElementById("submitAddQBtn").addEventListener("click", () => {
+      const deckKey = document.getElementById("addQDeck").value;
+      const ta = document.getElementById("addQText");
+      const err = document.getElementById("addQErr");
+      const txt = ta.value.trim();
+      err.textContent = "";
+
+      if (txt.length < 6) {
+        err.textContent = "اكتب سؤال كامل شوية الأول (6 حروف على الأقل)";
+        ta.classList.remove("shake"); void ta.offsetWidth; ta.classList.add("shake");
+        SFX.bad(); return;
+      }
+      const check = isCleanText(txt);
+      if (!check.ok) {
+        err.textContent = check.reason;
+        ta.classList.remove("shake"); void ta.offsetWidth; ta.classList.add("shake");
+        SFX.bad(); return;
+      }
+      customQ.unshift({ id: Date.now(), deck: deckKey, text: txt });
+      saveLS(STORE.customQ, customQ);
+      updateDeckBadges();
+      renderMyAdded();
+      if (activeDeckKey === deckKey && document.getElementById("deckOverlay").classList.contains("open")) {
+        deckCards.splice(deckIdx + 1, 0, txt);
+      }
+      ta.value = "";
+      SFX.ok();
+      toast(`✨ اتضاف سؤالك جوه "${DECK_META[deckKey].name}"!`);
+    });
+
+    // =========================================================================
+    // FEEDBACK MODAL
+    // =========================================================================
+    let fbStars = 5;
+    document.querySelectorAll(".star-btn").forEach(s => {
+      s.addEventListener("click", () => {
+        fbStars = Number(s.dataset.star);
+        document.querySelectorAll(".star-btn").forEach(x => x.classList.toggle("on", Number(x.dataset.star) <= fbStars));
+        SFX.tap();
+      });
+    });
+    function openFeedback() {
+      SFX.tap();
+      if (account && account.name) document.getElementById("fbName").value = account.name;
+      openModal("feedbackModal");
+    }
+    document.getElementById("openFeedbackBtn").addEventListener("click", openFeedback);
+    document.getElementById("accFeedbackBtn").addEventListener("click", openFeedback);
+
+    document.getElementById("sendFbBtn").addEventListener("click", () => {
+      const name = document.getElementById("fbName").value.trim() || "لاعب في دورك!";
+      const msg = document.getElementById("fbText").value.trim();
+      if (msg.length < 3) { SFX.bad(); toast("اكتب ملاحظتك الأول 💬"); return; }
+
+      const subject = encodeURIComponent(`ملاحظة لتطبيق دورك! ⚡ (${fbStars}/5 نجوم)`);
+      const body = encodeURIComponent(`الاسم: ${name}\nالتقييم: ${fbStars} من 5\n\nالملاحظة:\n${msg}`);
+      if (OWNER_EMAIL && OWNER_EMAIL.includes("@")) {
+        window.location.href = `mailto:${OWNER_EMAIL}?subject=${subject}&body=${body}`;
+        toast("📧 جاري فتح الإيميل لإرسال ملاحظتك!");
+      } else {
+        if (navigator.clipboard) navigator.clipboard.writeText(`تقييم دورك (${fbStars}/5) من ${name}: ${msg}`).catch(()=>{});
+        toast("✅ تم حفظ ونسخ ملاحظتك! شكراً يا معلم");
+      }
+      document.getElementById("fbText").value = "";
+      SFX.ok();
+      closeModal("feedbackModal");
+    });
+
+    // =========================================================================
+    // PLAYERS & ACCOUNT MANAGEMENT
+    // =========================================================================
+    function renderPlayers() {
+      const wrap = document.getElementById("playersChips");
+      document.getElementById("playersCountTxt").textContent = `${players.length} لاعبين`;
+      if (!players.length) {
+        wrap.innerHTML = `<span style="font-size:0.82rem; color:var(--muted);">مفيش أسماء مضافة حالياً.. ضيف أسماء القعدة عشان اللعب يحلو!</span>`;
+        return;
+      }
+      wrap.innerHTML = players.map((p, i) => `
+        <span class="p-chip">
+          <span>${esc(p)}</span>
+          <button type="button" data-rm-p="${i}">✕</button>
+        </span>
+      `).join("");
+      wrap.querySelectorAll("[data-rm-p]").forEach(b => {
+        b.addEventListener("click", () => {
+          players.splice(Number(b.dataset.rmP), 1);
+          saveLS(STORE.players, players);
+          SFX.tap(); renderPlayers();
+        });
+      });
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById("newPlayerInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      if (players.includes(name)) { toast("الاسم ده موجود بالفعل!"); return; }
+      if (players.length >= 16) { toast("الحد الأقصى 16 لاعب"); return; }
+      players.push(name);
+      saveLS(STORE.players, players);
+      inp.value = "";
+      SFX.tap(); renderPlayers();
+    }
+    document.getElementById("addPlayerBtn").addEventListener("click", addPlayer);
+    document.getElementById("newPlayerInput").addEventListener("keydown", e => { if (e.key === "Enter") addPlayer(); });
+
+    function renderAccount() {
+      const pill = document.getElementById("accStatusPill");
+      const logged = document.getElementById("accLoggedInView");
+      const form = document.getElementById("accAuthForm");
+      if (account && account.name) {
+        pill.textContent = account.name;
+        logged.style.display = "block";
+        form.style.display = "none";
+        document.getElementById("accInfoText").innerHTML = `<strong>الاسم:</strong> ${esc(account.name)}<br/><strong>الإيميل:</strong> ${esc(account.email || "غير محدد")}<br/><strong>أسئلتك المضافة:</strong> ${customQ.length}`;
+      } else {
+        pill.textContent = "ضيف ⚡";
+        logged.style.display = "none";
+        form.style.display = "block";
+      }
+      renderFavs();
+    }
+
+    document.getElementById("saveAccBtn").addEventListener("click", () => {
+      const name = document.getElementById("accName").value.trim();
+      const email = document.getElementById("accEmail").value.trim();
+      if (!name) { toast("اكتب اسمك الأول"); return; }
+      account = { name, email };
+      saveLS(STORE.account, account);
+      SFX.ok(); toast(`أهلاً بيك يا ${name} ⚡`);
+      renderAccount();
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      account = null; saveLS(STORE.account, null);
+      SFX.tap(); renderAccount();
+    });
+
+    function renderFavs() {
+      document.getElementById("favCountTxt").textContent = favs.length;
+      const box = document.getElementById("favList");
+      if (!favs.length) {
+        box.innerHTML = `<span style="font-size:0.82rem; color:var(--muted);">لسه محفظتش أسئلة.. اضغط ⭐ على أي كارت يعجبك وهتلاقيه هنا!</span>`;
+        return;
+      }
+      box.innerHTML = favs.map((f, i) => `
+        <div style="background:var(--surface-2); border-radius:14px; padding:10px 12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <div style="font-size:0.74rem; color:var(--gold); font-weight:800;">${esc(f.deckName)}</div>
+            <div style="font-size:0.88rem; font-weight:700; margin-top:2px;">${esc(f.text)}</div>
+          </div>
+          <button type="button" data-rm-fav="${i}" style="background:rgba(255,71,126,0.22); color:#ffb3c6; border:none; border-radius:8px; padding:3px 8px; cursor:pointer;">✕</button>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-rm-fav]").forEach(b => {
+        b.addEventListener("click", () => {
+          favs.splice(Number(b.dataset.rmFav), 1);
+          saveLS(STORE.favs, favs);
+          SFX.tap(); renderFavs();
+        });
+      });
+    }
+
+    // =========================================================================
+    // MANDATORY PUNISHMENT WHEEL (NO ESCAPE!)
+    // =========================================================================
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+    let wheelMandatoryLock = false;
+
+    function buildWheelSVG() {
+      const svg = document.getElementById("wheelSvg");
+      const slices = DATA.wheel;
+      const n = slices.length;
+      const cx = 130, cy = 130, r = 128;
+      let html = "";
+      for (let i = 0; i < n; i++) {
+        const a0 = (i * 360 / n - 90) * Math.PI / 180;
+        const a1 = ((i + 1) * 360 / n - 90) * Math.PI / 180;
+        const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+        const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        const mid = ((i + 0.5) * 360 / n - 90) * Math.PI / 180;
+        const tx = cx + (r * 0.64) * Math.cos(mid);
+        const ty = cy + (r * 0.64) * Math.sin(mid);
+        const rot = (i + 0.5) * (360 / n);
+        html += `<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0,1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${slices[i].color}" stroke="#ffffff" stroke-width="2"/>`;
+        html += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#ffffff" font-size="13" font-weight="900" font-family="Cairo,sans-serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot}, ${tx.toFixed(1)}, ${ty.toFixed(1)})">${slices[i].short}</text>`;
+      }
+      svg.innerHTML = html;
+    }
+
+    function openWheelModal() {
+      SFX.tap();
+      wheelMandatoryLock = false;
+      document.getElementById("wheelSpinStage").style.display = "block";
+      document.getElementById("wheelResultStage").classList.remove("show");
+      document.getElementById("wheelCloseBtn").style.visibility = "visible";
+      document.getElementById("spinWheelBtn").disabled = false;
+      document.getElementById("wheelHubBtn").disabled = false;
+      openModal("wheelModal");
+    }
+
+    function spinPunishmentWheel() {
+      if (wheelSpinning) return;
+      wheelSpinning = true;
+      wheelMandatoryLock = true;
+      document.getElementById("wheelCloseBtn").style.visibility = "hidden";
+      document.getElementById("spinWheelBtn").disabled = true;
+      document.getElementById("wheelHubBtn").disabled = true;
+
+      const slices = DATA.wheel;
+      const n = slices.length;
+      const chosenIdx = Math.floor(Math.random() * n);
+      const sliceDeg = 360 / n;
+      // Pointer is at top (0 deg). Center of chosen slice is at (chosenIdx + 0.5) * sliceDeg.
+      const targetMod = (360 - ((chosenIdx + 0.5) * sliceDeg)) % 360;
+      const jitter = (Math.random() - 0.5) * (sliceDeg * 0.55);
+      const currentMod = ((wheelAngle % 360) + 360) % 360;
+      let delta = (targetMod - currentMod + 360) % 360;
+      wheelAngle += 360 * 5 + delta + jitter;
+
+      document.getElementById("wheelSvg").style.transform = `rotate(${wheelAngle}deg)`;
+
+      // Realistic decelerating ticks
+      [0, 90, 190, 310, 450, 620, 820, 1060, 1340, 1680, 2080, 2550, 3080].forEach(ms => {
+        setTimeout(() => SFX.tick(), ms);
+      });
+
+      setTimeout(() => {
+        wheelSpinning = false;
+        const slice = slices[chosenIdx];
+        const punishment = slice.items[Math.floor(Math.random() * slice.items.length)];
+        document.getElementById("wheelResCat").textContent = slice.label;
+        document.getElementById("wheelResText").textContent = punishment;
+        document.getElementById("wheelSpinStage").style.display = "none";
+        document.getElementById("wheelResultStage").classList.add("show");
+        SFX.ok();
+      }, 3850);
+    }
+
+    document.getElementById("quickWheelBtn").addEventListener("click", openWheelModal);
+    document.getElementById("gameWheelTopBtn").addEventListener("click", openWheelModal);
+    document.getElementById("pcWheelBtn").addEventListener("click", openWheelModal);
+    document.getElementById("spinWheelBtn").addEventListener("click", spinPunishmentWheel);
+    document.getElementById("wheelHubBtn").addEventListener("click", spinPunishmentWheel);
+    document.getElementById("wheelCloseBtn").addEventListener("click", () => {
+      if (wheelMandatoryLock) return;
+      closeModal("wheelModal");
+    });
+    document.getElementById("wheelDoneBtn").addEventListener("click", () => {
+      wheelMandatoryLock = false;
+      SFX.ok();
+      closeModal("wheelModal");
+      toast("👏 عاش يا بطل.. نفّذت الحكم!");
+    });
+
+    // =========================================================================
+    // DECK PLAYER (ALL 8 CARD PACKS)
+    // =========================================================================
+    let activeDeckKey = null;
+    let deckCards = [];
+    let deckIdx = 0;
+    let deckPlayerIdx = 0;
+    let cardTimerInt = null;
+
+    function stopCardTimer() { clearInterval(cardTimerInt); cardTimerInt = null; }
+
+    function openDeck(key) {
+      SFX.tap();
+      activeDeckKey = key;
+      const meta = DECK_META[key];
+      const extras = customQ.filter(q => q.deck === key).map(q => q.text);
+      deckCards = shuffle([...DATA.decks[key], ...extras]);
+      deckIdx = 0;
+      document.getElementById("deckTitle").textContent = `${meta.icon} ${meta.name}`;
+      document.getElementById("deckOverlay").classList.add("open");
+      updateDeckTurn();
+      renderDeckCard();
+    }
+
+    function updateDeckTurn() {
+      const strip = document.getElementById("deckTurnStrip");
+      if (!players.length) {
+        document.getElementById("deckTurnName").textContent = "🎯 القعدة كلها (تقدر تضيف أسماء في الشلة)";
+        document.getElementById("deckNextPlayerBtn").style.display = "none";
+      } else {
+        document.getElementById("deckTurnName").textContent = `🎯 الدور على: ${players[deckPlayerIdx % players.length]}`;
+        document.getElementById("deckNextPlayerBtn").style.display = "inline-block";
+      }
+    }
+
+    function renderDeckCard() {
+      stopCardTimer();
+      const meta = DECK_META[activeDeckKey];
+      const item = deckCards[deckIdx];
+      const badge = document.getElementById("pcBadge");
+      badge.textContent = `${meta.icon} ${meta.name}`;
+      badge.style.background = meta.color;
+      document.getElementById("pcCount").textContent = `${deckIdx + 1} / ${deckCards.length}`;
+
+      const textEl = document.getElementById("pcText");
+      const dyn = document.getElementById("pcDynamicArea");
+      const wheelBtn = document.getElementById("pcWheelBtn");
+      dyn.innerHTML = "";
+      wheelBtn.style.display = "none";
+
+      let rawTextForFav = "";
+
+      if (meta.type === "wyr") {
+        textEl.textContent = "لو خيروك تختار إيه؟ 🤔";
+        rawTextForFav = `لو خيروك: ${item[0]} ولا ${item[1]}؟`;
+        const p1 = 30 + Math.floor(Math.random() * 41);
+        const p2 = 100 - p1;
+        dyn.innerHTML = `
+          <div class="wyr-wrap">
+            <button type="button" class="wyr-opt" id="wyrA">
+              <div>🅰️ ${esc(item[0])}</div>
+              <div class="wyr-bar"><div class="wyr-bar-fill" style="width:${p1}%"></div></div>
+              <div class="wyr-pct">${p1}% اختاروا ده</div>
+            </button>
+            <button type="button" class="wyr-opt" id="wyrB">
+              <div>🅱️ ${esc(item[1])}</div>
+              <div class="wyr-bar"><div class="wyr-bar-fill" style="width:${p2}%"></div></div>
+              <div class="wyr-pct">${p2}% اختاروا ده</div>
+            </button>
+          </div>`;
+        const revealWyr = (pickedId) => {
+          SFX.ok();
+          document.getElementById(pickedId).classList.add("picked");
+          dyn.querySelectorAll(".wyr-bar, .wyr-pct").forEach(el => el.style.display = "block");
+        };
+        document.getElementById("wyrA").addEventListener("click", () => revealWyr("wyrA"));
+        document.getElementById("wyrB").addEventListener("click", () => revealWyr("wyrB"));
+      } else if (meta.type === "trivia") {
+        textEl.textContent = item[0];
+        rawTextForFav = `${item[0]} — الإجابة: ${item[1]}`;
+        dyn.innerHTML = `
+          <div class="trivia-ans" id="trAns">✅ ${esc(item[1])}</div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button type="button" class="btn btn-gold btn-block" id="trRevealBtn" style="padding:10px;">👁️ اكشف الإجابة</button>
+          </div>`;
+        document.getElementById("trRevealBtn").addEventListener("click", () => {
+          SFX.ok();
+          document.getElementById("trAns").classList.add("show");
+          wheelBtn.style.display = "inline-block";
+          document.getElementById("trRevealBtn").style.display = "none";
+        });
+      } else if (meta.type === "5sec" || meta.type === "dare") {
+        const secs = meta.type === "5sec" ? 5 : 30;
+        textEl.textContent = item;
+        rawTextForFav = item;
+        dyn.innerHTML = `
+          <div class="card-timer">
+            <span class="ct-num" id="ctNum">${secs}</span>
+            <button type="button" class="btn btn-gold" id="ctStartBtn" style="padding:7px 14px; font-size:0.84rem;">ابدأ ${secs} ثواني ⏱️</button>
+          </div>`;
+        let rem = secs;
+        document.getElementById("ctStartBtn").addEventListener("click", () => {
+          if (cardTimerInt) {
+            stopCardTimer(); rem = secs;
+            document.getElementById("ctNum").textContent = rem;
+            document.getElementById("ctNum").classList.remove("danger");
+            document.getElementById("ctStartBtn").textContent = `ابدأ ${secs} ثواني ⏱️`;
+            return;
+          }
+          rem = secs;
+          document.getElementById("ctNum").textContent = rem;
+          document.getElementById("ctStartBtn").textContent = "إيقاف ⏹️";
+          SFX.tick();
+          cardTimerInt = setInterval(() => {
+            rem--;
+            const numEl = document.getElementById("ctNum");
+            if (!numEl) { stopCardTimer(); return; }
+            numEl.textContent = Math.max(0, rem);
+            if (rem <= 3 && rem > 0) { numEl.classList.add("danger"); SFX.tick(); }
+            if (rem <= 0) {
+              stopCardTimer();
+              SFX.boom();
+              document.getElementById("ctStartBtn").textContent = "خلص الوقت! إعادة 🔄";
+              wheelBtn.style.display = "inline-block";
+              toast("⏰ الوقت خلص! الخسران يلف العجلة 🎡");
+            }
+          }, 1000);
+        });
+      } else {
+        textEl.textContent = item;
+        rawTextForFav = item;
+      }
+
+      // Fav status
+      const favBtn = document.getElementById("pcFavBtn");
+      const isFav = favs.some(f => f.text === rawTextForFav);
+      favBtn.classList.toggle("saved", isFav);
+      favBtn.textContent = isFav ? "⭐ محفوظ" : "⭐ حفظ";
+      favBtn.dataset.favText = rawTextForFav;
+    }
+
+    function toggleBookmarkCurrent() {
+      const favBtn = document.getElementById("pcFavBtn");
+      const text = favBtn.dataset.favText;
+      if (!text) return;
+      const idx = favs.findIndex(f => f.text === text);
+      if (idx >= 0) {
+        favs.splice(idx, 1);
+        favBtn.classList.remove("saved");
+        favBtn.textContent = "⭐ حفظ";
+        toast("اتشال من المفضلة");
+      } else {
+        favs.unshift({ deckName: DECK_META[activeDeckKey].name, text });
+        favBtn.classList.add("saved");
+        favBtn.textContent = "⭐ محفوظ";
+        SFX.ok();
+        toast("⭐ اتحفظ في المفضلة!");
+      }
+      saveLS(STORE.favs, favs);
+      renderFavs();
+    }
+
+    document.getElementById("pcFavBtn").addEventListener("click", toggleBookmarkCurrent);
+    document.getElementById("pcNextBtn").addEventListener("click", () => {
+      SFX.tap();
+      deckIdx = (deckIdx + 1) % deckCards.length;
+      if (players.length) { deckPlayerIdx = (deckPlayerIdx + 1) % players.length; updateDeckTurn(); }
+      renderDeckCard();
+    });
+    document.getElementById("pcPrevBtn").addEventListener("click", () => {
+      SFX.tap();
+      deckIdx = (deckIdx - 1 + deckCards.length) % deckCards.length;
+      renderDeckCard();
+    });
+    document.getElementById("pcShuffleBtn").addEventListener("click", () => {
+      SFX.tap();
+      deckCards = shuffle(deckCards);
+      deckIdx = 0;
+      renderDeckCard();
+      toast("🔀 تم خلط الكروت!");
+    });
+    document.getElementById("deckNextPlayerBtn").addEventListener("click", () => {
+      SFX.tap();
+      deckPlayerIdx = (deckPlayerIdx + 1) % players.length;
+      updateDeckTurn();
+    });
+    document.getElementById("closeDeckBtn").addEventListener("click", () => {
+      stopCardTimer();
+      document.getElementById("deckOverlay").classList.remove("open");
+    });
+
+    document.querySelectorAll("[data-deck]").forEach(btn => {
+      btn.addEventListener("click", () => openDeck(btn.dataset.deck));
+    });
+
+    // =========================================================================
+    // 6 FULL MULTIPLAYER GAMES
+    // =========================================================================
+    let activeGameTimer = null;
+    function stopGameTimers() {
+      clearInterval(activeGameTimer);
+      clearTimeout(activeGameTimer);
+      activeGameTimer = null;
+    }
+    document.getElementById("closeGameBtn").addEventListener("click", () => {
+      stopGameTimers();
+      document.getElementById("gameOverlay").classList.remove("open");
+    });
+
+    document.querySelectorAll("[data-game]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        SFX.tap();
+        stopGameTimers();
+        document.getElementById("gameOverlay").classList.add("open");
+        const g = btn.dataset.game;
+        if (g === "bus") startBusComplete();
+        else if (g === "spy") startSpyGame();
+        else if (g === "bomb") startBombGame();
+        else if (g === "charades") startCharadesGame();
+        else if (g === "who") startWhoGame();
+        else if (g === "never") startNeverGame();
+      });
+    });
+
+    // ---------------------------------------------------------
+    // GAME 1: أتوبيس كومبليت 🚌
+    // ---------------------------------------------------------
+    const ARABIC_LETTERS = ["أ","ب","ت","ث","ج","ح","خ","د","ر","ز","س","ش","ص","ط","ع","ف","ق","ك","ل","م","ن","ه","و","ي"];
+    function startBusComplete() {
+      document.getElementById("gameTitle").textContent = "🚌 أتوبيس كومبليت";
+      let usedLetters = [];
+      let busMode = "mobile"; // mobile | paper
+      let roundSecs = 60;
+      let curLetter = "؟";
+      let running = false;
+      let totalScore = 0;
+
+      const body = document.getElementById("gameBody");
+
+      function renderBus() {
+        body.innerHTML = `
+          <div class="panel" style="padding:12px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              <button type="button" class="btn ${busMode==='mobile'?'btn-gold':'btn-soft'}" id="bmMob" style="padding:9px; font-size:0.84rem;">📱 عالموبايل</button>
+              <button type="button" class="btn ${busMode==='paper'?'btn-gold':'btn-soft'}" id="bmPap" style="padding:9px; font-size:0.84rem;">📝 ورقة وقلم</button>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span style="font-size:0.84rem; color:var(--muted); font-weight:800;">وقت الجولة:</span>
+              <div style="display:flex; gap:6px;">
+                ${[45,60,90].map(s=>`<button type="button" class="f-chip ${roundSecs===s?'active':''}" data-bsec="${s}">${s}ث</button>`).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="text-align:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:0.84rem; font-weight:800; color:var(--muted);">
+              <span>مجموع نقطك: <strong style="color:var(--gold);">${totalScore}</strong></span>
+              <span>الوقت: <strong id="busTimer" style="color:var(--gold); font-size:1.15rem;">${roundSecs}</strong> ث</span>
+            </div>
+            <div class="letter-circle" id="busLetter">${curLetter}</div>
+            <button type="button" class="btn btn-gold btn-block" id="busSpinBtn">🎲 اختار حرف وابدأ الجولة!</button>
+          </div>
+
+          ${busMode === "mobile" ? `
+          <div class="panel" id="busInputsPanel">
+            <div class="bus-grid">
+              <div class="bus-field"><label>👦 ولد</label><input class="ctrl bus-in" placeholder="اسم ولد..." /></div>
+              <div class="bus-field"><label>👧 بنت</label><input class="ctrl bus-in" placeholder="اسم بنت..." /></div>
+              <div class="bus-field"><label>🪑 جماد</label><input class="ctrl bus-in" placeholder="جماد..." /></div>
+              <div class="bus-field"><label>🦁 حيوان</label><input class="ctrl bus-in" placeholder="حيوان..." /></div>
+              <div class="bus-field"><label>🌿 نبات</label><input class="ctrl bus-in" placeholder="نبات..." /></div>
+              <div class="bus-field"><label>🌍 بلاد</label><input class="ctrl bus-in" placeholder="بلد..." /></div>
+            </div>
+            <button type="button" class="btn btn-pink btn-block" id="busBellBtn" style="margin-top:12px;">🔔 أتوبيس كومبليت! (ستوب)</button>
+          </div>` : `
+          <div class="panel" style="text-align:center;">
+            <p style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">
+              جهّزوا الورق والقلم (ولد، بنت، جماد، حيوان، نبات، بلاد) وأول واحد يخلص يدوس الجرس!
+            </p>
+            <button type="button" class="btn btn-pink btn-block" id="busBellBtn">🔔 أتوبيس كومبليت! (وقف الكل)</button>
+          </div>`}
+
+          <button type="button" class="btn btn-soft btn-block" id="busLoserWheelBtn">🎡 الخسران يلف عجلة الحكم!</button>
+        `;
+
+        document.getElementById("bmMob").addEventListener("click", () => { stopGameTimers(); busMode = "mobile"; renderBus(); });
+        document.getElementById("bmPap").addEventListener("click", () => { stopGameTimers(); busMode = "paper"; renderBus(); });
+        body.querySelectorAll("[data-bsec]").forEach(b => b.addEventListener("click", () => {
+          stopGameTimers(); roundSecs = Number(b.dataset.bsec); renderBus();
+        }));
+        document.getElementById("busLoserWheelBtn").addEventListener("click", openWheelModal);
+
+        document.getElementById("busSpinBtn").addEventListener("click", () => {
+          stopGameTimers();
+          if (usedLetters.length >= ARABIC_LETTERS.length) usedLetters = [];
+          const avail = ARABIC_LETTERS.filter(l => !usedLetters.includes(l));
+          let ticks = 0;
+          const letterEl = document.getElementById("busLetter");
+          document.querySelectorAll(".bus-in").forEach(i => i.value = "");
+          const spinInt = setInterval(() => {
+            letterEl.textContent = avail[Math.floor(Math.random() * avail.length)];
+            SFX.tick();
+            ticks++;
+            if (ticks >= 10) {
+              clearInterval(spinInt);
+              curLetter = avail[Math.floor(Math.random() * avail.length)];
+              usedLetters.push(curLetter);
+              letterEl.textContent = curLetter;
+              SFX.ok();
+              // Start countdown
+              let rem = roundSecs;
+              running = true;
+              const tEl = document.getElementById("busTimer");
+              tEl.textContent = rem;
+              activeGameTimer = setInterval(() => {
+                rem--;
+                if (!document.getElementById("busTimer")) { stopGameTimers(); return; }
+                document.getElementById("busTimer").textContent = Math.max(0, rem);
+                if (rem <= 5 && rem > 0) SFX.tick();
+                if (rem <= 0) {
+                  stopGameTimers(); running = false;
+                  SFX.boom();
+                  finishBusRound("⏰ الوقت خلص! ارفعوا الأقلام!");
+                }
+              }, 1000);
+            }
+          }, 65);
+        });
+
+        document.getElementById("busBellBtn").addEventListener("click", () => {
+          stopGameTimers();
+          running = false;
+          SFX.ok();
+          finishBusRound("🔔 أتوبيس كومبليت! الكل يوقف كتابة!");
+        });
+      }
+
+      function finishBusRound(headline) {
+        let filled = 0;
+        if (busMode === "mobile") {
+          document.querySelectorAll(".bus-in").forEach(i => { if (i.value.trim().length >= 2) filled++; });
+          totalScore += filled * 10;
+        }
+        toast(busMode === "mobile" ? `${headline} (+${filled*10} نقطة)` : headline);
+      }
+
+      renderBus();
+    }
+
+    // ---------------------------------------------------------
+    // GAME 2: برا السالفة (الجاسوس) 🕵️
+    // ---------------------------------------------------------
+    function startSpyGame() {
+      document.getElementById("gameTitle").textContent = "🕵️ برا السالفة";
+      const body = document.getElementById("gameBody");
+      const cats = Object.keys(DATA.spy);
+      let selCat = cats[0];
+      let gamePlayers = players.length >= 3 ? [...players] : ["لاعب 1", "لاعب 2", "لاعب 3", "لاعب 4"];
+
+      function renderSetup() {
+        body.innerHTML = `
+          <div class="panel">
+            <div class="panel-title"><span>1️⃣ اختار القسم</span></div>
+            <div class="chips-wrap">
+              ${cats.map(c => `<button type="button" class="f-chip ${selCat===c?'active':''}" data-scat="${esc(c)}">${esc(c)}</button>`).join("")}
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><span>2️⃣ اللاعبين (${gamePlayers.length})</span></div>
+            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+              ${players.length >= 3 ? "مستخدمين أسماء الشلة بتاعتكم:" : "ضيف 3 لاعبين أو أكتر في تاب الشلة، أو العب بالأسماء الافتراضية دي:"}
+            </p>
+            <div class="chips-wrap" style="margin-bottom:12px;">
+              ${gamePlayers.map(p => `<span class="p-chip">${esc(p)}</span>`).join("")}
+            </div>
+            <button type="button" class="btn btn-gold btn-block" id="spyStartBtn">ابدأ توزيع الأدوار 🕵️</button>
+          </div>`;
+        body.querySelectorAll("[data-scat]").forEach(b => b.addEventListener("click", () => {
+          selCat = b.dataset.scat; SFX.tap(); renderSetup();
+        }));
+        document.getElementById("spyStartBtn").addEventListener("click", runSpyRound);
+      }
+
+      function runSpyRound() {
+        const words = DATA.spy[selCat];
+        const secret = words[Math.floor(Math.random() * words.length)];
+        const spyIdx = Math.floor(Math.random() * gamePlayers.length);
+        let pIdx = 0;
+
+        function showPass() {
+          const pname = gamePlayers[pIdx];
+          body.innerHTML = `
+            <div class="paper-card" style="text-align:center; justify-content:center; gap:14px;">
+              <div style="font-size:2.8rem;">📱</div>
+              <div style="font-size:1.3rem; font-weight:900;">ادّي الموبايل لـ <span style="color:#4F46E5;">${esc(pname)}</span></div>
+              <p style="color:#64748B; font-size:0.9rem; font-weight:700;">تأكد إن محدش غيره باصص على الشاشة!</p>
+              <button type="button" class="btn btn-gold btn-block" id="spyRevealRoleBtn">اكشف دوري 👁️</button>
+            </div>`;
+          document.getElementById("spyRevealRoleBtn").addEventListener("click", () => {
+            SFX.tap();
+            const isSpy = pIdx === spyIdx;
+            body.innerHTML = `
+              <div class="paper-card" style="text-align:center; justify-content:center; gap:12px; border-color:${isSpy?'#FF477E':'#00D68F'};">
+                <div style="font-size:3rem;">${isSpy ? "🕵️‍♂️" : "✅"}</div>
+                <div style="font-size:1.45rem; font-weight:900; color:${isSpy?'#BE123C':'#065F46'};">
+                  ${isSpy ? "إنت برا السالفة! (الجاسوس)" : `السالفة هي: ${esc(secret)}`}
+                </div>
+                <p style="color:#475569; font-size:0.9rem; font-weight:700;">
+                  ${isSpy ? `القسم: ${esc(selCat)} — اسمع كلامهم وحاول تمثّل إنك فاهم وتخمّن الكلمة!` : "اسأل أسئلة ذكية من غير ما تكشف الكلمة للجاسوس!"}
+                </p>
+                <button type="button" class="btn btn-gold btn-block" id="spyNextRoleBtn">
+                  ${pIdx + 1 < gamePlayers.length ? "فهمت.. اللي بعده ←" : "ابدأ النقاش والأسئلة 🔥"}
+                </button>
+              </div>`;
+            document.getElementById("spyNextRoleBtn").addEventListener("click", () => {
+              SFX.tap();
+              pIdx++;
+              if (pIdx < gamePlayers.length) showPass();
+              else showDiscuss();
+            });
+          });
+        }
+
+        function showDiscuss() {
+          body.innerHTML = `
+            <div class="panel" style="text-align:center;">
+              <div style="font-size:2.4rem;">🗣️</div>
+              <h3 style="margin:6px 0; font-weight:900;">وقت الأسئلة والنقاش!</h3>
+              <p style="font-size:0.88rem; color:var(--muted); line-height:1.6; margin-bottom:14px;">
+                القسم: <strong style="color:var(--gold);">${esc(selCat)}</strong><br/>
+                كل واحد يسأل التاني سؤال عن السالفة، ولما تجهزوا صوّتوا مين الجاسوس!
+              </p>
+              <button type="button" class="btn btn-pink btn-block" id="spyGoVoteBtn">صوّتوا مين برا السالفة 🗳️</button>
+            </div>`;
+          document.getElementById("spyGoVoteBtn").addEventListener("click", showVote);
+        }
+
+        function showVote() {
+          body.innerHTML = `
+            <div class="panel">
+              <div class="panel-title"><span>🗳️ اختاروا مين شكّيتوا إنه الجاسوس؟</span></div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${gamePlayers.map((p, i) => `<button type="button" class="btn btn-soft btn-block" data-vidx="${i}">👉 ${esc(p)}</button>`).join("")}
+              </div>
+            </div>`;
+          body.querySelectorAll("[data-vidx]").forEach(b => {
+            b.addEventListener("click", () => {
+              const picked = Number(b.dataset.vidx);
+              showSpyGuess(picked === spyIdx);
+            });
+          });
+        }
+
+        function showSpyGuess(caught) {
+          const choices = shuffle([secret, ...shuffle(words.filter(w => w !== secret)).slice(0, 5)]);
+          body.innerHTML = `
+            <div class="paper-card" style="text-align:center; gap:12px;">
+              <div style="font-size:1.15rem; font-weight:900; color:${caught?'#059669':'#BE123C'};">
+                ${caught ? `👏 قفشتوه! الجاسوس هو ${esc(gamePlayers[spyIdx])}` : `😈 هرب منكم! الجاسوس الحقيقي هو ${esc(gamePlayers[spyIdx])}`}
+              </div>
+              <p style="font-size:0.9rem; color:#475569; font-weight:800;">فرصة أخيرة لـ ${esc(gamePlayers[spyIdx])}: خمّن إيه السالفة من 6 اختيارات!</p>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                ${choices.map(c => `<button type="button" class="btn btn-soft" style="background:#EEF2FF; color:#1E1B4B; border-color:#C7D2FE;" data-sguess="${esc(c)}">${esc(c)}</button>`).join("")}
+              </div>
+            </div>`;
+          body.querySelectorAll("[data-sguess]").forEach(b => {
+            b.addEventListener("click", () => {
+              const spyRight = b.dataset.sguess === secret;
+              SFX.ok();
+              body.innerHTML = `
+                <div class="paper-card" style="text-align:center; justify-content:center; gap:12px;">
+                  <div style="font-size:2.8rem;">${spyRight ? "🕵️‍♂️🏆" : "🎉🏆"}</div>
+                  <div style="font-size:1.25rem; font-weight:900;">
+                    ${spyRight ? `الجاسوس (${esc(gamePlayers[spyIdx])}) خمّنها صح وكسب!` : `السالفة كانت "${esc(secret)}".. الجاسوس خسر!`}
+                  </div>
+                  <button type="button" class="btn btn-pink btn-block" id="spyLoseWheel">🎡 اسحب حكم الخسران!</button>
+                  <button type="button" class="btn btn-gold btn-block" id="spyAgainBtn">جولة جديدة 🔄</button>
+                </div>`;
+              document.getElementById("spyLoseWheel").addEventListener("click", openWheelModal);
+              document.getElementById("spyAgainBtn").addEventListener("click", renderSetup);
+            });
+          });
+        }
+
+        showPass();
+      }
+      renderSetup();
+    }
+
+    // ---------------------------------------------------------
+    // GAME 3: القنبلة الموقوتة 💣
+    // ---------------------------------------------------------
+    function startBombGame() {
+      document.getElementById("gameTitle").textContent = "💣 القنبلة الموقوتة";
+      const body = document.getElementById("gameBody");
+      let topics = shuffle(DATA.bomb);
+      let idx = 0;
+
+      function renderReady() {
+        stopGameTimers();
+        const topic = topics[idx % topics.length];
+        body.innerHTML = `
+          <div class="paper-card" style="text-align:center; justify-content:center; gap:14px;">
+            <div style="font-size:3.6rem;" id="bombEmoji">💣</div>
+            <div style="font-size:0.86rem; color:#64748B; font-weight:800;">الموضوع المطلوب:</div>
+            <div style="font-size:1.55rem; font-weight:900; color:#BE123C;">${esc(topic)}</div>
+            <p style="font-size:0.86rem; color:#475569; font-weight:700;">
+              قول إجابة صح وباصي الموبايل بسرعة للي جنبك قبل ما القنبلة تنفجر في إيدك!
+            </p>
+            <button type="button" class="btn btn-pink btn-block" id="bombIgniteBtn">🔥 ولّع القنبلة وابدأ!</button>
+          </div>
+          <button type="button" class="btn btn-soft btn-block" id="bombChangeBtn">تغيير الموضوع 🔄</button>`;
+
+        document.getElementById("bombChangeBtn").addEventListener("click", () => { idx++; SFX.tap(); renderReady(); });
+        document.getElementById("bombIgniteBtn").addEventListener("click", () => {
+          const totalMs = (12 + Math.floor(Math.random() * 14)) * 1000;
+          const start = Date.now();
+          body.innerHTML = `
+            <div class="paper-card" style="text-align:center; justify-content:center; gap:14px; border-color:#FF477E;">
+              <div style="font-size:4.2rem;" id="bombPulse">💣🔥</div>
+              <div style="font-size:1.5rem; font-weight:900; color:#BE123C;">${esc(topic)}</div>
+              <p style="font-size:0.95rem; font-weight:800; color:#E11D48;">قول كلمة وباصي الموبايل بسرعة!</p>
+              <button type="button" class="btn btn-soft btn-block" id="bombStopBtn">إيقاف ⏹️</button>
+            </div>`;
+          document.getElementById("bombStopBtn").addEventListener("click", renderReady);
+
+          function tickLoop() {
+            const elapsed = Date.now() - start;
+            if (elapsed >= totalMs) {
+              SFX.boom();
+              body.innerHTML = `
+                <div class="paper-card" style="text-align:center; justify-content:center; gap:14px; background:#FFF1F2; border-color:#E11D48;">
+                  <div style="font-size:4.5rem;">💥</div>
+                  <div style="font-size:1.7rem; font-weight:900; color:#BE123C;">بووووم! انفجرت في إيدك!</div>
+                  <p style="font-size:0.95rem; font-weight:800; color:#475569;">اللي الموبايل في إيده دلوقتي هو الخسران!</p>
+                  <button type="button" class="btn btn-pink btn-block" id="bombLoseWheel">🎡 اضغط حكم الخسران!</button>
+                  <button type="button" class="btn btn-gold btn-block" id="bombNextBtn">جولة جديدة 🔄</button>
+                </div>`;
+              document.getElementById("bombLoseWheel").addEventListener("click", openWheelModal);
+              document.getElementById("bombNextBtn").addEventListener("click", () => { idx++; renderReady(); });
+              return;
+            }
+            SFX.tick();
+            const ratio = elapsed / totalMs;
+            const nextDelay = Math.max(140, Math.floor(620 - ratio * 480));
+            activeGameTimer = setTimeout(tickLoop, nextDelay);
+          }
+          tickLoop();
+        });
+      }
+      renderReady();
+    }
+
+    // ---------------------------------------------------------
+    // GAME 4: بدون كلام 🎭
+    // ---------------------------------------------------------
+    function startCharadesGame() {
+      document.getElementById("gameTitle").textContent = "🎭 بدون كلام";
+      const body = document.getElementById("gameBody");
+      let cards = shuffle(DATA.charades);
+      let idx = 0;
+      let teamA = 0, teamB = 0, curTeam = "A";
+      let rem = 60, hidden = true;
+
+      function render() {
+        stopGameTimers();
+        const word = cards[idx % cards.length];
+        body.innerHTML = `
+          <div class="panel" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center;">
+            <div style="background:${curTeam==='A'?'rgba(255,199,0,0.2)':'var(--surface-2)'}; padding:8px; border-radius:12px; border:1px solid ${curTeam==='A'?'var(--gold)':'transparent'};">
+              <div style="font-size:0.78rem; color:var(--muted);">فريق أ</div>
+              <div style="font-size:1.4rem; font-weight:900; color:var(--gold);">${teamA}</div>
+            </div>
+            <div style="background:${curTeam==='B'?'rgba(255,199,0,0.2)':'var(--surface-2)'}; padding:8px; border-radius:12px; border:1px solid ${curTeam==='B'?'var(--gold)':'transparent'};">
+              <div style="font-size:0.78rem; color:var(--muted);">فريق ب</div>
+              <div style="font-size:1.4rem; font-weight:900; color:var(--cyan);">${teamB}</div>
+            </div>
+          </div>
+
+          <div class="paper-card" style="text-align:center; justify-content:center; gap:14px;">
+            <div style="font-size:0.86rem; font-weight:800; color:#4F46E5;">الدور على: فريق ${curTeam==='A'?'أ':'ب'}</div>
+            <div style="font-size:1.65rem; font-weight:900; color:#1B1F3B; min-height:58px; display:flex; align-items:center; justify-content:center;" id="chWord">
+              ${hidden ? "🙈 اضغط لإظهار الكلمة للممثّل" : esc(word)}
+            </div>
+            <div class="card-timer">
+              <span class="ct-num" id="chTime">${rem}</span>
+              <button type="button" class="btn btn-gold" id="chStartBtn" style="padding:7px 14px; font-size:0.84rem;">ابدأ 60 ثانية ⏱️</button>
+            </div>
+            <button type="button" class="btn btn-soft" id="chToggleBtn" style="background:#EEF2FF; color:#1E1B4B;">
+              ${hidden ? "👁️ إظهار الكلمة" : "🙈 إخفاء الكلمة"}
+            </button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button type="button" class="btn btn-pink" id="chFailBtn">❌ معرفتوهاش</button>
+            <button type="button" class="btn btn-green" id="chWinBtn">✅ عرفوها (+1)</button>
+          </div>
+          <button type="button" class="btn btn-soft btn-block" id="chWheelBtn">🎡 حكم للفريق الخسران!</button>`;
+
+        document.getElementById("chToggleBtn").addEventListener("click", () => {
+          hidden = !hidden; SFX.tap();
+          document.getElementById("chWord").textContent = hidden ? "🙈 اضغط لإظهار الكلمة للممثّل" : word;
+          document.getElementById("chToggleBtn").textContent = hidden ? "👁️ إظهار الكلمة" : "🙈 إخفاء الكلمة";
+        });
+        document.getElementById("chStartBtn").addEventListener("click", () => {
+          if (activeGameTimer) { stopGameTimers(); document.getElementById("chStartBtn").textContent = "استكمال ⏱️"; return; }
+          document.getElementById("chStartBtn").textContent = "إيقاف مؤقت ⏸️";
+          activeGameTimer = setInterval(() => {
+            rem--;
+            const el = document.getElementById("chTime");
+            if (!el) { stopGameTimers(); return; }
+            el.textContent = Math.max(0, rem);
+            if (rem <= 5 && rem > 0) { el.classList.add("danger"); SFX.tick(); }
+            if (rem <= 0) { stopGameTimers(); SFX.boom(); toast("⏰ خلص الوقت!"); }
+          }, 1000);
+        });
+        document.getElementById("chWinBtn").addEventListener("click", () => {
+          if (curTeam === "A") teamA++; else teamB++;
+          SFX.ok(); curTeam = curTeam === "A" ? "B" : "A"; idx++; rem = 60; hidden = true; render();
+        });
+        document.getElementById("chFailBtn").addEventListener("click", () => {
+          SFX.bad(); curTeam = curTeam === "A" ? "B" : "A"; idx++; rem = 60; hidden = true; render();
+        });
+        document.getElementById("chWheelBtn").addEventListener("click", openWheelModal);
+      }
+      render();
+    }
+
+    // ---------------------------------------------------------
+    // GAME 5: مين فينا؟ 👉
+    // ---------------------------------------------------------
+    function startWhoGame() {
+      document.getElementById("gameTitle").textContent = "👉 مين فينا؟";
+      const body = document.getElementById("gameBody");
+      const list = shuffle(DATA.who);
+      let idx = 0;
+
+      function render() {
+        const q = list[idx % list.length];
+        const votes = {};
+        players.forEach(p => votes[p] = 0);
+
+        body.innerHTML = `
+          <div class="paper-card" style="justify-content:space-between;">
+            <div class="pc-top">
+              <span class="pc-badge" style="background:#D97706;">👉 مين فينا؟</span>
+              <span class="pc-count">${idx + 1} / ${list.length}</span>
+            </div>
+            <div class="pc-text">${esc(q)}</div>
+            <div id="whoVotesArea" style="margin-bottom:8px;">
+              ${players.length ? `
+                <div style="font-size:0.8rem; color:#64748B; font-weight:800; text-align:center; margin-bottom:8px;">اضغط على الاسم للتصويت:</div>
+                <div class="chips-wrap" style="justify-content:center;" id="whoVoteBtns">
+                  ${players.map(p => `<button type="button" class="pc-mini" data-vp="${esc(p)}">${esc(p)} (0)</button>`).join("")}
+                </div>` : `<div style="font-size:0.82rem; color:#64748B; text-align:center; font-weight:700;">شاوروا كلكم مع بعض في نفس اللحظة: 3.. 2.. 1! 👉</div>`}
+            </div>
+            <div class="pc-foot">
+              <button type="button" class="pc-mini" id="whoWheelBtn" style="background:#FFE4E6; color:#BE123C; border-color:#FDA4AF;">🎡 حكم لصاحب أعلى تصويت!</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-gold btn-block" id="whoNextBtn">السؤال التالي ←</button>`;
+
+        body.querySelectorAll("[data-vp]").forEach(b => {
+          b.addEventListener("click", () => {
+            const p = b.dataset.vp;
+            votes[p]++;
+            b.textContent = `${p} (${votes[p]})`;
+            b.classList.add("saved");
+            SFX.tap();
+          });
+        });
+        document.getElementById("whoWheelBtn").addEventListener("click", openWheelModal);
+        document.getElementById("whoNextBtn").addEventListener("click", () => { idx++; SFX.tap(); render(); });
+      }
+      render();
+    }
+
+    // ---------------------------------------------------------
+    // GAME 6: عمرك عملتها؟ 🙋
+    // ---------------------------------------------------------
+    function startNeverGame() {
+      document.getElementById("gameTitle").textContent = "🙋 عمرك عملتها؟";
+      const body = document.getElementById("gameBody");
+      const list = shuffle(DATA.never);
+      let idx = 0;
+
+      function render() {
+        let yesC = 0, noC = 0;
+        body.innerHTML = `
+          <div class="paper-card">
+            <div class="pc-top">
+              <span class="pc-badge" style="background:#059669;">🙋 عمرك عملتها؟</span>
+              <span class="pc-count">${idx + 1} / ${list.length}</span>
+            </div>
+            <div class="pc-text">${esc(list[idx % list.length])}</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              <button type="button" class="btn btn-pink" id="nvYes" style="padding:10px; font-size:0.88rem;">🙋 عملتها (0)</button>
+              <button type="button" class="btn btn-green" id="nvNo" style="padding:10px; font-size:0.88rem;">😇 معملتهاش (0)</button>
+            </div>
+            <div class="pc-foot">
+              <button type="button" class="pc-mini" id="nvWheelBtn" style="background:#FFE4E6; color:#BE123C; border-color:#FDA4AF;">🎡 حكم للي عملها!</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-gold btn-block" id="nvNextBtn">الموقف التالي ←</button>`;
+
+        document.getElementById("nvYes").addEventListener("click", () => { yesC++; SFX.tap(); document.getElementById("nvYes").textContent = `🙋 عملتها (${yesC})`; });
+        document.getElementById("nvNo").addEventListener("click", () => { noC++; SFX.tap(); document.getElementById("nvNo").textContent = `😇 معملتهاش (${noC})`; });
+        document.getElementById("nvWheelBtn").addEventListener("click", openWheelModal);
+        document.getElementById("nvNextBtn").addEventListener("click", () => { idx++; SFX.tap(); render(); });
+      }
+      render();
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    buildWheelSVG();
+    updateDeckBadges();
+    renderPlayers();
+    renderAccount();
+  </script>
+</body>
+</html>
